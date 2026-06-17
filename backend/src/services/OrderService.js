@@ -1,4 +1,4 @@
-const { Order, OrderItem, ShippingAddress, Product } = require("../models");
+const { Order, OrderItem, ShippingAddress, Product, User } = require("../models");
 const EmailService = require("../services/EmailService");
 const { Op } = require("sequelize");
 const sequelize = require("../config/db");
@@ -6,7 +6,7 @@ const sequelize = require("../config/db");
 const formatOrder = (order) => {
     if (!order) return null;
     const json = order.toJSON();
-    
+
     // Map OrderItems back to original frontend JSONB structure
     const orderItems = (json.OrderItems || []).map(item => ({
         name: item.product?.name || '',
@@ -50,6 +50,8 @@ const createOrder = async (newOrder) => {
     const t = await sequelize.transaction();
     try {
         const insufficientItems = [];
+        const isOnlinePayment = paymentMethod === 'vnpay';
+
         for (const order of orderItems) {
             const productData = await Product.findOne({
                 where: {
@@ -58,13 +60,15 @@ const createOrder = async (newOrder) => {
                 },
                 transaction: t
             });
-            if (productData) {
+
+            if (!productData) {
+                insufficientItems.push(order.product);
+            } else if (!isOnlinePayment) {
+                // Chỉ trừ tồn kho ngay nếu là COD
                 await productData.update({
                     countInStock: productData.countInStock - order.amount,
                     selled: (productData.selled || 0) + order.amount
                 }, { transaction: t });
-            } else {
-                insufficientItems.push(order.product);
             }
         }
 
@@ -108,19 +112,103 @@ const createOrder = async (newOrder) => {
         await t.commit();
 
         if (createdOrder) {
-            try {
-                await EmailService.sendEmailCreateOrder(email, orderItems);
-            } catch (emailErr) {
-                console.error('Email send failed (non-fatal):', emailErr.message);
+            if (!isOnlinePayment) {
+                // Chỉ gửi email ngay nếu là COD
+                try {
+                    await EmailService.sendEmailCreateOrder(email, orderItems);
+                } catch (emailErr) {
+                    console.error('Email send failed (non-fatal):', emailErr.message);
+                }
             }
             return {
                 status: 'OK',
-                message: 'SUCCESS'
+                message: 'SUCCESS',
+                data: {
+                    orderId: createdOrder._id,
+                    totalPrice: createdOrder.totalPrice
+                }
             };
         }
     } catch (e) {
         await t.rollback();
         throw e;
+    }
+};
+
+const finalizeOrderAfterPayment = async (orderId) => {
+    const t = await sequelize.transaction();
+    try {
+        const order = await Order.findByPk(orderId, {
+            include: [
+                { model: OrderItem, include: [{ model: Product, as: 'product' }] },
+                { model: User, as: 'user' }
+            ],
+            transaction: t
+        });
+
+        if (!order) {
+            await t.rollback();
+            return { status: 'ERR', message: 'Order not found' };
+        }
+
+        if (order.paymentStatus === 'paid') {
+            await t.rollback();
+            return { status: 'OK', message: 'Order already paid' };
+        }
+
+        // Deduct stock for each item
+        for (const item of order.OrderItems) {
+            const productData = await Product.findOne({
+                where: {
+                    _id: item.productId,
+                    countInStock: { [Op.gte]: item.quantity }
+                },
+                transaction: t
+            });
+
+            if (productData) {
+                await productData.update({
+                    countInStock: productData.countInStock - item.quantity,
+                    selled: (productData.selled || 0) + item.quantity
+                }, { transaction: t });
+            } else {
+                // Không đủ tồn kho -> huỷ đơn, cần hoàn tiền
+                await order.update({ status: 'cancelled', paymentStatus: 'refund_pending' }, { transaction: t });
+                await t.commit();
+                return { status: 'ERR', message: `Sản phẩm ${item.productId} hết hàng. Đơn hàng bị huỷ. Cần hoàn tiền.` };
+            }
+        }
+
+        await order.update({
+            paymentStatus: 'paid',
+            status: 'paid',
+            paidAt: new Date()
+        }, { transaction: t });
+
+        await t.commit();
+
+        // Gửi email sau khi commit thành công
+        const userEmail = order.user && order.user.email;
+        if (userEmail) {
+            const emailItems = order.OrderItems.map(i => ({
+                name: i.product ? i.product.name : i.productId,
+                image: i.product ? i.product.image : '',
+                price: i.unitPrice,
+                amount: i.quantity
+            }));
+            try {
+                await EmailService.sendEmailCreateOrder(userEmail, emailItems);
+            } catch (err) {
+                console.error('Failed to send email on finalize (non-fatal):', err.message);
+            }
+        }
+
+        return { status: 'OK', message: 'Order finalized successfully' };
+
+    } catch (error) {
+        await t.rollback();
+        console.error('Error finalizing order:', error);
+        return { status: 'ERR', message: error.message };
     }
 };
 
@@ -256,7 +344,7 @@ const updateOrderStatus = async (orderId, status) => {
         }
 
         await order.update({ status: dbStatus });
-        
+
         const updatedOrder = await Order.findByPk(orderId, {
             include: [
                 { model: OrderItem, include: ['product'] },
@@ -276,6 +364,7 @@ const updateOrderStatus = async (orderId, status) => {
 
 module.exports = {
     createOrder,
+    finalizeOrderAfterPayment,
     getAllOrderDetails,
     getOrderDetails,
     cancelOrderDetails,
