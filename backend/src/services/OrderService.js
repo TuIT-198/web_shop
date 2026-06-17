@@ -184,7 +184,7 @@ const finalizeOrderAfterPayment = async (orderId) => {
             status: 'paid',
             paidAt: new Date()
         }, { transaction: t });
-
+        console.log(`Order ${orderId} marked as paid.`);
         await t.commit();
 
         // Gửi email sau khi commit thành công

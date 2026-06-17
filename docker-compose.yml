@@ -30,6 +30,11 @@ services:
       MAIL_ACCOUNT: ${MAIL_ACCOUNT:-email_cua_ban@gmail.com}
       MAIL_PASSWORD: ${MAIL_PASSWORD:-mat_khau_ung_dung_cua_email}
       TZ: ${TZ:-Asia/Ho_Chi_Minh}
+      # VNPay
+      VNP_TMN_CODE: ${VNP_TMN_CODE}
+      VNP_HASH_SECRET: ${VNP_HASH_SECRET}
+      VNP_URL: ${VNP_URL:-https://sandbox.vnpayment.vn/paymentv2/vpcpay.html}
+      VNP_RETURN_URL: ${VNP_RETURN_URL:-http://localhost:3000/order/vnpay-return}
     depends_on:
       - db
     networks:

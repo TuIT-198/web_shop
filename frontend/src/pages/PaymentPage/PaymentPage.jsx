@@ -1,5 +1,5 @@
 import { Form, Radio } from 'antd'
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useState, useCallback } from 'react'
 import { Lable, WrapperInfo, WrapperLeft, WrapperRadio, WrapperRight, WrapperTotal } from './style';
 import ButtonComponent from '../../components/ButtonComponent/ButtonComponent';
 import { useDispatch, useSelector } from 'react-redux';
@@ -25,6 +25,7 @@ const PaymentPage = () => {
   const [delivery, setDelivery] = useState('fast')
   const [payment, setPayment] = useState('later_money')
   const [isOpenModalUpdateInfo, setIsOpenModalUpdateInfo] = useState(false)
+  const [isVNPayLoading, setIsVNPayLoading] = useState(false)
   const [stateUserDetails, setStateUserDetails] = useState({
     name: '',
     phone: '',
@@ -39,7 +40,7 @@ const PaymentPage = () => {
   }, [form, stateUserDetails])
 
   useEffect(() => {
-    if(isOpenModalUpdateInfo) {
+    if (isOpenModalUpdateInfo) {
       setStateUserDetails({
         city: user?.city,
         name: user?.name,
@@ -64,29 +65,29 @@ const PaymentPage = () => {
   const priceMemo = useMemo(() => {
     const result = order?.orderItemsSelected?.reduce((total, cur) => {
       return total + ((cur.price * cur.amount))
-    },0)
+    }, 0)
     return result
-  },[order])
+  }, [order])
 
   const priceDiscountMemo = useMemo(() => {
     const result = order?.orderItemsSelected?.reduce((total, cur) => {
       const totalDiscount = cur.discount ? cur.discount : 0
       return total + ((cur.price * totalDiscount / 100) * cur.amount)
-    },0)
-    if(Number(result)){
+    }, 0)
+    if (Number(result)) {
       return result
     }
     return 0
-  },[order])
+  }, [order])
 
   const diliveryPriceMemo = useMemo(() => {
-    if(priceMemo === 0 || order?.orderItemsSelected?.length === 0) {
+    if (priceMemo === 0 || order?.orderItemsSelected?.length === 0) {
       return 0
     }
     if (delivery === 'fast') {
-      if(priceMemo < 200000){
+      if (priceMemo < 200000) {
         return 20000
-      }else if(priceMemo < 500000) {
+      } else if (priceMemo < 500000) {
         return 10000
       } else {
         return 0
@@ -95,44 +96,44 @@ const PaymentPage = () => {
       return 15000
     } else {
       // standard
-      if(priceMemo < 200000){
+      if (priceMemo < 200000) {
         return 30000
-      }else if(priceMemo < 500000) {
+      } else if (priceMemo < 500000) {
         return 20000
       } else {
         return 10000
       }
     }
-  },[priceMemo, order?.orderItemsSelected, delivery])
+  }, [priceMemo, order?.orderItemsSelected, delivery])
 
   const totalPriceMemo = useMemo(() => {
     return Number(priceMemo) - Number(priceDiscountMemo) + Number(diliveryPriceMemo)
-  },[priceMemo,priceDiscountMemo, diliveryPriceMemo])
+  }, [priceMemo, priceDiscountMemo, diliveryPriceMemo])
 
-  const handleAddOrder = () => {
-    if(user?.access_token && order?.orderItemsSelected && user?.name
-      && user?.address && user?.phone && user?.city && priceMemo && user?.id) {
-        // eslint-disable-next-line no-unused-vars
-        const isPaid = payment === 'paypal' || payment === 'vnpay'
-        mutationAddOrder.mutate(
-          { 
-            token: user?.access_token, 
-            orderItems: order?.orderItemsSelected, 
-            fullName: user?.name,
-            address:user?.address, 
-            phone:user?.phone,
-            city: user?.city,
-            paymentMethod: payment,
-            itemsPrice: priceMemo,
-            shippingPrice: diliveryPriceMemo,
-            totalPrice: totalPriceMemo,
-            user: user?.id,
-            email: user?.email
-          }
-        )
+  const handleAddOrder = useCallback(() => {
+    if (!user?.access_token || !order?.orderItemsSelected || !user?.name
+      || !user?.address || !user?.phone || !user?.city || !priceMemo || !user?.id) {
+      message.error('Vui lòng điền đầy đủ thông tin giao hàng')
+      return
+    }
+    mutationAddOrder.mutate(
+      {
+        token: user?.access_token,
+        orderItems: order?.orderItemsSelected,
+        fullName: user?.name,
+        address: user?.address,
+        phone: user?.phone,
+        city: user?.city,
+        paymentMethod: payment,
+        itemsPrice: priceMemo,
+        shippingPrice: diliveryPriceMemo,
+        totalPrice: totalPriceMemo,
+        user: user?.id,
+        email: user?.email
       }
-  }
-  
+    )
+  }, [user, order, payment, priceMemo, diliveryPriceMemo, totalPriceMemo])
+
   const mutationUpdate = useMutationHooks(
     (data) => {
       const { id,
@@ -156,25 +157,48 @@ const PaymentPage = () => {
     },
   )
 
-  const {isLoading, data} = mutationUpdate
-  const {data: dataAdd,isLoading:isLoadingAddOrder, isSuccess, isError} = mutationAddOrder
+  const { isLoading, data } = mutationUpdate
+  const { data: dataAdd, isLoading: isLoadingAddOrder, isSuccess, isError } = mutationAddOrder
 
   useEffect(() => {
     if (isSuccess && dataAdd?.status === 'OK') {
-      const arrayOrdered = []
-      order?.orderItemsSelected?.forEach(element => {
-        arrayOrdered.push(element.product)
-      });
-      dispatch(removeAllOrderProduct({listChecked: arrayOrdered}))
-      message.success('Đặt hàng thành công')
-      navigate('/orderSuccess', {
-        state: {
-          delivery: delivery,
-          payment: payment,
-          orders: order?.orderItemsSelected,
-          totalPriceMemo: totalPriceMemo
-        }
-      })
+      const orderId = dataAdd?.data?.orderId
+      const amount = dataAdd?.data?.totalPrice
+
+      if (payment === 'vnpay') {
+        // Luồng VNPay: gọi API lấy payment URL rồi redirect
+        setIsVNPayLoading(true)
+        OrderService.createVNPayUrl(orderId, amount, user?.access_token)
+          .then((res) => {
+            if (res?.status === 'OK' && res?.data?.paymentUrl) {
+              // Xóa giỏ hàng trước khi redirect
+              const arrayOrdered = order?.orderItemsSelected?.map(el => el.product) || []
+              dispatch(removeAllOrderProduct({ listChecked: arrayOrdered }))
+              // Redirect sang VNPay sandbox
+              window.location.href = res.data.paymentUrl
+            } else {
+              message.error('Không thể tạo link thanh toán VNPay')
+              setIsVNPayLoading(false)
+            }
+          })
+          .catch(() => {
+            message.error('Lỗi kết nối đến VNPay')
+            setIsVNPayLoading(false)
+          })
+      } else {
+        // Luồng COD: chuyển sang trang orderSuccess
+        const arrayOrdered = order?.orderItemsSelected?.map(el => el.product) || []
+        dispatch(removeAllOrderProduct({ listChecked: arrayOrdered }))
+        message.success('Đặt hàng thành công')
+        navigate('/orderSuccess', {
+          state: {
+            delivery: delivery,
+            payment: payment,
+            orders: order?.orderItemsSelected,
+            totalPriceMemo: totalPriceMemo
+          }
+        })
+      }
     } else if (isError) {
       message.error('Đã xảy ra lỗi khi đặt hàng')
     }
@@ -192,11 +216,11 @@ const PaymentPage = () => {
   }
 
   const handleUpdateInforUser = () => {
-    const {name, address,city, phone} = stateUserDetails
-    if(name && address && city && phone){
+    const { name, address, city, phone } = stateUserDetails
+    if (name && address && city && phone) {
       mutationUpdate.mutate({ id: user?.id, token: user?.access_token, ...stateUserDetails }, {
         onSuccess: () => {
-          dispatch(updateUser({name, address,city, phone}))
+          dispatch(updateUser({ name, address, city, phone }))
           setIsOpenModalUpdateInfo(false)
         }
       })
@@ -211,22 +235,22 @@ const PaymentPage = () => {
   }
 
   return (
-    <div style={{background: '#f5f5fa', width: '100%', minHeight: '100vh'}}>
-      <Loading isLoading={isLoadingAddOrder}>
-        <div style={{height: '100%', width: '100%', maxWidth: '1270px', margin: '0 auto', padding: '0 15px'}}>
-          <h3 style={{fontWeight: 'bold', paddingTop: '15px'}}>Thanh toán</h3>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '15px'}}>
-            <WrapperLeft style={{width: '100%'}}>
+    <div style={{ background: '#f5f5fa', width: '100%', minHeight: '100vh' }}>
+      <Loading isLoading={isLoadingAddOrder || isVNPayLoading}>
+        <div style={{ height: '100%', width: '100%', maxWidth: '1270px', margin: '0 auto', padding: '0 15px' }}>
+          <h3 style={{ fontWeight: 'bold', paddingTop: '15px' }}>Thanh toán</h3>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
+            <WrapperLeft style={{ width: '100%' }}>
               <div style={{ display: 'flex', gap: '20px', marginBottom: '12px' }}>
                 <WrapperInfo style={{ flex: 1, borderRadius: '6px', border: '1px solid #e5e5e5' }}>
                   <div>
                     <Lable>Chọn phương thức giao hàng</Lable>
                     <WrapperRadio onChange={handleDelivery} value={delivery} style={{ width: '100%', maxWidth: '100%' }}>
                       <Radio value="fast" style={{ width: '100%' }}>
-                        <span style={{color: '#ea8500', fontWeight: 'bold'}}>FAST</span> Giao hàng tiết kiệm
+                        <span style={{ color: '#ea8500', fontWeight: 'bold' }}>FAST</span> Giao hàng tiết kiệm
                       </Radio>
                       <Radio value="gojek" style={{ width: '100%' }}>
-                        <span style={{color: '#ea8500', fontWeight: 'bold'}}>GO_JEK</span> Giao hàng nhanh
+                        <span style={{ color: '#ea8500', fontWeight: 'bold' }}>GO_JEK</span> Giao hàng nhanh
                       </Radio>
                     </WrapperRadio>
                   </div>
@@ -240,9 +264,6 @@ const PaymentPage = () => {
                       </Radio>
                       <Radio value="vnpay" style={{ width: '100%' }}>
                         Thanh toán bằng VNPay
-                      </Radio>
-                      <Radio value="momo" style={{ width: '100%' }}>
-                        Thanh toán bằng ví MoMo
                       </Radio>
                     </WrapperRadio>
                   </div>
@@ -285,13 +306,13 @@ const PaymentPage = () => {
             </WrapperLeft>
 
             {/* Checkout Horizontal Info Bar */}
-            <div style={{ 
-              background: '#fff', 
-              padding: '20px', 
-              borderRadius: '6px', 
-              boxShadow: '0 1px 3px rgba(0,0,0,0.05)', 
-              display: 'flex', 
-              justifyContent: 'space-between', 
+            <div style={{
+              background: '#fff',
+              padding: '20px',
+              borderRadius: '6px',
+              boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
+              display: 'flex',
+              justifyContent: 'space-between',
               alignItems: 'center',
               gap: '30px',
               marginTop: '15px'
@@ -302,8 +323,8 @@ const PaymentPage = () => {
                 <div style={{ fontSize: '14px', fontWeight: 'bold', color: '#333', lineHeight: '1.5' }}>
                   📍 {user?.address ? `${user.address}, ${user.city || ''}` : 'Chưa có thông tin địa chỉ nhận hàng'}
                 </div>
-                <div 
-                  onClick={handleChangeAddress} 
+                <div
+                  onClick={handleChangeAddress}
                   style={{ color: '#9255FD', cursor: 'pointer', fontSize: '13px', marginTop: '8px', display: 'inline-block', fontWeight: '600' }}
                 >
                   Thay đổi địa chỉ
@@ -337,12 +358,12 @@ const PaymentPage = () => {
                   onClick={() => handleAddOrder()}
                   size={40}
                   styleButton={{
-                      background: 'rgb(255, 57, 69)',
-                      height: '48px',
-                      padding: '0 35px',
-                      border: 'none',
-                      borderRadius: '4px',
-                      boxShadow: '0 2px 4px rgba(255, 57, 69, 0.2)'
+                    background: 'rgb(255, 57, 69)',
+                    height: '48px',
+                    padding: '0 35px',
+                    border: 'none',
+                    borderRadius: '4px',
+                    boxShadow: '0 2px 4px rgba(255, 57, 69, 0.2)'
                   }}
                   textbutton={'Đặt hàng'}
                   styleTextButton={{ color: '#fff', fontSize: '16px', fontWeight: '700' }}
@@ -353,7 +374,7 @@ const PaymentPage = () => {
         </div>
         <ModalComponent title="Cập nhật thông tin giao hàng" open={isOpenModalUpdateInfo} onCancel={handleCancleUpdate} onOk={handleUpdateInforUser}>
           <Loading isLoading={isLoading}>
-          <Form
+            <Form
               name="basic"
               labelCol={{ span: 4 }}
               wrapperCol={{ span: 20 }}

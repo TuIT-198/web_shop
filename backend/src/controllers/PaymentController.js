@@ -31,28 +31,34 @@ const vnpayReturn = async (req, res) => {
         const vnp_Params = { ...req.query };
         const { isSuccess, orderId } = verifyVNPayReturn(vnp_Params);
 
-        const frontendBaseUrl = process.env.VNP_RETURN_URL.replace('/order/vnpay-return', '');
+        // Định nghĩa URL gốc của Frontend. Có thể lấy từ biến môi trường hoặc gõ cứng.
+        const frontendBaseUrl = process.env.FRONTEND_URL || 'http://localhost:3000';
 
         if (isSuccess && orderId) {
+            // Trường hợp thanh toán thành công
             const result = await OrderService.finalizeOrderAfterPayment(orderId);
-            if (result.status === 'OK') {
-                return res.redirect(`${frontendBaseUrl}/order/vnpay-return?status=success&orderId=${orderId}`);
-            } else {
-                return res.redirect(`${frontendBaseUrl}/order/vnpay-return?status=fail&message=${encodeURIComponent(result.message)}&orderId=${orderId}`);
-            }
+            
+            // Luôn redirect thẳng về trang my-order
+            return res.redirect(`${frontendBaseUrl}/my-order`);
         } else {
-            // Thanh toán thất bại hoặc chữ ký không hợp lệ
+            // Trường hợp người dùng hủy thanh toán hoặc có lỗi
             if (orderId) {
-                // Cập nhật đơn hàng sang trạng thái failed
-                const { Order } = require('../models');
-                await Order.update({ status: 'payment_failed' }, { where: { _id: orderId } });
+                // Cập nhật trạng thái đơn hàng thành failed và unpaid
+                await Order.updateOne(
+                    { _id: orderId },
+                    { 
+                        status: 'failed', 
+                        paymentStatus: 'unpaid' 
+                    }
+                );
             }
-            return res.redirect(`${frontendBaseUrl}/order/vnpay-return?status=fail&orderId=${orderId || ''}`);
+            // Hủy xong vẫn redirect về trang my-order
+            return res.redirect(`${frontendBaseUrl}/my-order`);
         }
     } catch (e) {
         console.error('VNPay return error:', e);
-        const frontendBaseUrl = process.env.VNP_RETURN_URL.replace('/order/vnpay-return', '');
-        return res.redirect(`${frontendBaseUrl}/order/vnpay-return?status=error`);
+        const frontendBaseUrl = process.env.FRONTEND_URL || 'http://localhost:3000';
+        return res.redirect(`${frontendBaseUrl}/my-order`);
     }
 };
 

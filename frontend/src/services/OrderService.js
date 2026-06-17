@@ -47,6 +47,18 @@ export const getAllOrder = async (access_token) => {
   return res.data
 }
 
+export const createVNPayUrl = async (orderId, amount, access_token) => {
+  const res = await axiosJWT.post(`${import.meta.env.VITE_API_URL}/payment/vnpay/create-url`, 
+    { orderId, amount },
+    {
+      headers: {
+        Authorization: `Bearer ${access_token}`,
+      }
+    }
+  )
+  return res.data
+}
+
 export const updateOrderStatus = async (id, data, access_token) => {
   const res = await axiosJWT.put(`${import.meta.env.VITE_API_URL}/order/update-status/${id}`, data, {
       headers: {
