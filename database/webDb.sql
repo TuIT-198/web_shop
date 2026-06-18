@@ -173,9 +173,6 @@ INSERT INTO users (email, password, full_name, is_admin, address, city) VALUES
 
 -- 2. Categories
 INSERT INTO categories (name, slug, description) VALUES
-('Điện thoại', 'dien-thoai', 'Các dòng điện thoại thông minh'),
-('Laptop', 'laptop', 'Máy tính xách tay các loại'),
-('Phụ kiện', 'phu-kien', 'Ốp lưng, sạc dự phòng, tai nghe'),
 ('Tablet', 'tablet', 'Máy tính bảng'),
 ('VGA', 'vga', 'Card màn hình đồ họa'),
 ('CPU', 'cpu', 'Bộ vi xử lý máy tính'),

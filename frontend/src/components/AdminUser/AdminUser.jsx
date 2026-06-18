@@ -257,21 +257,29 @@ const AdminUser = () => {
   })
 
   useEffect(() => {
-    if (isSuccessDelected && dataDeleted?.status === 'OK') {
-      message.success()
-      handleCancelDelete()
+    if (isSuccessDelected) {
+      if (dataDeleted?.status === 'OK') {
+        message.success('Xóa người dùng thành công')
+        handleCancelDelete()
+      } else {
+        message.error(dataDeleted?.message || 'Có lỗi xảy ra khi xóa người dùng')
+      }
     } else if (isErrorDeleted) {
-      message.error()
+      message.error('Lỗi hệ thống khi xóa người dùng')
     }
-  }, [isSuccessDelected])
+  }, [isSuccessDelected, isErrorDeleted, dataDeleted])
 
   useEffect(() => {
-    if (isSuccessDelectedMany && dataDeletedMany?.status === 'OK') {
-      message.success()
+    if (isSuccessDelectedMany) {
+      if (dataDeletedMany?.status === 'OK') {
+        message.success('Xóa danh sách người dùng thành công')
+      } else {
+        message.error(dataDeletedMany?.message || 'Có lỗi xảy ra khi xóa danh sách người dùng')
+      }
     } else if (isErrorDeletedMany) {
-      message.error()
+      message.error('Lỗi hệ thống khi xóa danh sách người dùng')
     }
-  }, [isSuccessDelectedMany])
+  }, [isSuccessDelectedMany, isErrorDeletedMany, dataDeletedMany])
 
   const handleCloseDrawer = () => {
     setIsOpenDrawer(false);
@@ -280,18 +288,24 @@ const AdminUser = () => {
       email: '',
       phone: '',
       isAdmin: false,
+      avatar: '',
+      address: ''
     })
     form.resetFields()
   };
 
   useEffect(() => {
-    if (isSuccessUpdated && dataUpdated?.status === 'OK') {
-      message.success()
-      handleCloseDrawer()
+    if (isSuccessUpdated) {
+      if (dataUpdated?.status === 'OK') {
+        message.success('Cập nhật người dùng thành công')
+        handleCloseDrawer()
+      } else {
+        message.error(dataUpdated?.message || 'Có lỗi xảy ra khi cập nhật người dùng')
+      }
     } else if (isErrorUpdated) {
-      message.error()
+      message.error('Lỗi hệ thống khi cập nhật người dùng')
     }
-  }, [isSuccessUpdated])
+  }, [isSuccessUpdated, isErrorUpdated, dataUpdated])
 
   const handleCancelDelete = () => {
     setIsModalOpenDelete(false)
@@ -322,8 +336,8 @@ const AdminUser = () => {
       avatar: file.preview
     })
   }
-  const onUpdateUser = () => {
-    mutationUpdate.mutate({ id: rowSelected, token: user?.access_token, ...stateUserDetails }, {
+  const onUpdateUser = (values) => {
+    mutationUpdate.mutate({ id: rowSelected, token: user?.access_token, ...values }, {
       onSettled: () => {
         queryClient.invalidateQueries(['users'])
       }

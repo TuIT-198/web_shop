@@ -66,6 +66,8 @@ const OrderPage = () => {
     if (type === "increase") {
       if (!limited) {
         dispatch(increaseAmount({ idProduct }));
+      } else {
+        message.error("Số lượng sản phẩm đã đạt tối đa trong kho");
       }
     } else {
       if (!limited) {
@@ -158,10 +160,31 @@ const OrderPage = () => {
   const handleAddCard = () => {
     if (!order?.orderItemsSelected?.length) {
       message.error("Vui lòng chọn sản phẩm");
-    } else if (!user?.phone || !user.address || !user.name || !user.city) {
-      setIsOpenModalUpdateInfo(true);
     } else {
-      navigate("/payment");
+      // Kiểm tra tồn kho của các sản phẩm được chọn
+      const outOfStockItems = order.orderItemsSelected.filter(
+        (item) => item.countInstock === 0
+      );
+      const overStockItems = order.orderItemsSelected.filter(
+        (item) => item.countInstock > 0 && item.amount > item.countInstock
+      );
+
+      if (outOfStockItems.length > 0) {
+        const names = outOfStockItems.map((item) => `"${item.name}"`).join(", ");
+        message.error(`Sản phẩm ${names} đã hết hàng. Vui lòng xóa khỏi giỏ hàng.`);
+        return;
+      }
+      if (overStockItems.length > 0) {
+        const names = overStockItems.map((item) => `"${item.name}" (tồn kho: ${item.countInstock})`).join(", ");
+        message.error(`Số lượng vượt quá tồn kho: ${names}`);
+        return;
+      }
+
+      if (!user?.phone || !user.address || !user.name || !user.city) {
+        setIsOpenModalUpdateInfo(true);
+      } else {
+        navigate("/payment");
+      }
     }
   };
 
@@ -473,6 +496,16 @@ const OrderPage = () => {
                         }}
                       >
                         {order?.name}
+                        {order?.countInstock === 0 && (
+                          <div style={{ color: 'red', fontSize: '12px', fontWeight: 500, whiteSpace: 'normal' }}>
+                            Hết hàng
+                          </div>
+                        )}
+                        {order?.countInstock > 0 && order?.amount > order?.countInstock && (
+                          <div style={{ color: 'red', fontSize: '12px', fontWeight: 500, whiteSpace: 'normal' }}>
+                            Số lượng vượt quá tồn kho (Tối đa: {order?.countInstock})
+                          </div>
+                        )}
                       </div>
                     </div>
                     <div

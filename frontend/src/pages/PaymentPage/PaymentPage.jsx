@@ -175,10 +175,12 @@ const PaymentPage = () => {
           totalPriceMemo: totalPriceMemo
         }
       })
+    } else if (isSuccess && dataAdd?.status === 'ERR') {
+      message.error(dataAdd?.message || 'Đặt hàng thất bại')
     } else if (isError) {
       message.error('Đã xảy ra lỗi khi đặt hàng')
     }
-  }, [isSuccess, isError])
+  }, [isSuccess, isError, dataAdd])
 
   const handleCancleUpdate = () => {
     setStateUserDetails({

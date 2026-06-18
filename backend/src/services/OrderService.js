@@ -49,6 +49,16 @@ const createOrder = async (newOrder) => {
     const { orderItems, paymentMethod, itemsPrice, shippingPrice, totalPrice, fullName, address, city, phone, user, isPaid, paidAt, email } = newOrder;
     const t = await sequelize.transaction();
     try {
+        // Validate quantities - reject negative, zero, or non-numeric amounts
+        const invalidItems = orderItems.filter(item => !item.amount || item.amount < 1 || !Number.isInteger(item.amount));
+        if (invalidItems.length) {
+            await t.rollback();
+            return {
+                status: 'ERR',
+                message: 'Số lượng sản phẩm không hợp lệ. Vui lòng nhập số nguyên lớn hơn 0.'
+            };
+        }
+
         const insufficientItems = [];
         for (const order of orderItems) {
             const productData = await Product.findOne({
@@ -64,15 +74,30 @@ const createOrder = async (newOrder) => {
                     selled: (productData.selled || 0) + order.amount
                 }, { transaction: t });
             } else {
-                insufficientItems.push(order.product);
+                // Look up the product to get its name and current stock
+                const existingProduct = await Product.findOne({
+                    where: { _id: order.product },
+                    transaction: t
+                });
+                insufficientItems.push({
+                    name: order.name || existingProduct?.name || order.product,
+                    currentStock: existingProduct?.countInStock ?? 0,
+                    requested: order.amount
+                });
             }
         }
 
         if (insufficientItems.length) {
             await t.rollback();
+            const details = insufficientItems.map(item => {
+                if (item.currentStock === 0) {
+                    return `"${item.name}" đã hết hàng`;
+                }
+                return `"${item.name}" chỉ còn ${item.currentStock} sản phẩm (bạn đặt ${item.requested})`;
+            }).join(', ');
             return {
                 status: 'ERR',
-                message: `Sản phẩm với id: ${insufficientItems.join(',')} không đủ hàng`
+                message: `Không thể đặt hàng: ${details}`
             };
         }
 

@@ -26,34 +26,44 @@ export const orderSlide = createSlice({
       const {orderItem} = action.payload
       const itemOrder = state?.orderItems?.find((item) => item?.product === orderItem.product)
       if(itemOrder){
-        if(itemOrder.amount <= itemOrder.countInstock) {
+        if((itemOrder.amount + orderItem.amount) <= itemOrder.countInstock) {
           itemOrder.amount += orderItem?.amount
           state.isSuccessOrder = true
           state.isErrorOrder = false
+        } else {
+          state.isErrorOrder = true
+          state.isSuccessOrder = false
         }
       }else {
         state.orderItems.push(orderItem)
+        state.isSuccessOrder = true
+        state.isErrorOrder = false
       }
     },
     resetOrder: (state) => {
       state.isSuccessOrder = false
+      state.isErrorOrder = false
     },
     increaseAmount: (state, action) => {
       const {idProduct} = action.payload
       const itemOrder = state?.orderItems?.find((item) => item?.product === idProduct)
       const itemOrderSelected = state?.orderItemsSelected?.find((item) => item?.product === idProduct)
-      itemOrder.amount++;
-      if(itemOrderSelected) {
-        itemOrderSelected.amount++;
+      if(itemOrder && itemOrder.amount < itemOrder.countInstock) {
+        itemOrder.amount++;
+        if(itemOrderSelected) {
+          itemOrderSelected.amount++;
+        }
       }
     },
     decreaseAmount: (state, action) => {
       const {idProduct} = action.payload
       const itemOrder = state?.orderItems?.find((item) => item?.product === idProduct)
       const itemOrderSelected = state?.orderItemsSelected?.find((item) => item?.product === idProduct)
-      itemOrder.amount--;
-      if(itemOrderSelected) {
-        itemOrderSelected.amount--;
+      if(itemOrder && itemOrder.amount > 1) {
+        itemOrder.amount--;
+        if(itemOrderSelected) {
+          itemOrderSelected.amount--;
+        }
       }
     },
     removeOrderProduct: (state, action) => {
