@@ -37,24 +37,14 @@ const vnpayReturn = async (req, res) => {
         if (isSuccess && orderId) {
             // Trường hợp thanh toán thành công
             const result = await OrderService.finalizeOrderAfterPayment(orderId);
-            
-            // Luôn redirect thẳng về trang my-order
-            return res.redirect(`${frontendBaseUrl}/my-order`);
         } else {
             // Trường hợp người dùng hủy thanh toán hoặc có lỗi
             if (orderId) {
                 // Cập nhật trạng thái đơn hàng thành failed và unpaid
-                await Order.updateOne(
-                    { _id: orderId },
-                    { 
-                        status: 'failed', 
-                        paymentStatus: 'unpaid' 
-                    }
-                );
-            }
-            // Hủy xong vẫn redirect về trang my-order
-            return res.redirect(`${frontendBaseUrl}/my-order`);
+                await OrderService.cancelOrderAfterPaymentFailure(orderId);
+            }        
         }
+         return res.redirect(`${frontendBaseUrl}/my-order`);
     } catch (e) {
         console.error('VNPay return error:', e);
         const frontendBaseUrl = process.env.FRONTEND_URL || 'http://localhost:3000';

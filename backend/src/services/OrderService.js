@@ -181,7 +181,7 @@ const finalizeOrderAfterPayment = async (orderId) => {
 
         await order.update({
             paymentStatus: 'paid',
-            status: 'paid',
+            status: 'pending',
             paidAt: new Date()
         }, { transaction: t });
         console.log(`Order ${orderId} marked as paid.`);
@@ -203,7 +203,7 @@ const finalizeOrderAfterPayment = async (orderId) => {
             }
         }
 
-        return { status: 'OK', message: 'Order finalized successfully' };
+        return { status: 'OK', message: 'Order finalized successfully', data: { orderId: order._id, totalPrice: order.totalPrice } };
 
     } catch (error) {
         await t.rollback();
@@ -308,6 +308,23 @@ const cancelOrderDetails = async (id, data) => {
     }
 };
 
+const cancelOrderAfterPaymentFailure = async (orderId) => {
+    try {
+        await Order.update(
+            { 
+                status: 'cancelled', 
+                paymentStatus: 'unpaid' 
+            },
+            { 
+                where: { id: orderId } 
+            }
+        );
+    } catch (error) {
+        console.error('Error in cancelOrderAfterPaymentFailure:', error);
+        throw error;
+    }
+};
+
 const getAllOrder = async () => {
     try {
         const allOrder = await Order.findAll({
@@ -369,5 +386,6 @@ module.exports = {
     getOrderDetails,
     cancelOrderDetails,
     getAllOrder,
-    updateOrderStatus
+    updateOrderStatus,
+    cancelOrderAfterPaymentFailure
 };
