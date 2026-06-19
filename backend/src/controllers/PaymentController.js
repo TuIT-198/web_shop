@@ -41,11 +41,11 @@ const vnpayReturn = async (req, res) => {
         await OrderService.cancelOrderAfterPaymentFailure(orderId);
       }
     }
-    return res.redirect(`${frontendBaseUrl}/?redirect=my-order`);
+    return res.redirect(`${frontendBaseUrl}/my-order`);
   } catch (e) {
     console.error("VNPay return error:", e);
     const frontendBaseUrl = process.env.FRONTEND_URL || "http://localhost:3000";
-    return res.redirect(`${frontendBaseUrl}/?redirect=my-order`);
+    return res.redirect(`${frontendBaseUrl}/my-order`);
   }
 };
 
