@@ -569,7 +569,7 @@ const OrderPage = () => {
                       </WrapperCountOrder>
                       <span
                         style={{
-                          color: "rgb(255, 66, 78)",
+                          color: "rgb(124, 58, 237)",
                           fontSize: "13px",
                           fontWeight: 500,
                         }}
@@ -725,7 +725,7 @@ const OrderPage = () => {
                 </span>
                 <span
                   style={{
-                    color: "rgb(254, 56, 52)",
+                    color: "rgb(124, 58, 237)",
                     fontSize: "24px",
                     fontWeight: "bold",
                     whiteSpace: "nowrap"
@@ -741,12 +741,12 @@ const OrderPage = () => {
                 onClick={() => handleAddCard()}
                 size={40}
                 styleButton={{
-                  background: "rgb(209, 34, 145)",
+                  background: "rgb(124, 58, 237)",
                   height: "48px",
                   padding: "0 35px",
                   border: "none",
                   borderRadius: "4px",
-                  boxShadow: "0 2px 4px rgba(96, 10, 102, 0.2)",
+                  boxShadow: "0 2px 4px rgba(124, 58, 237, 0.2)",
                 }}
                 textbutton={"Mua hàng"}
                 styleTextButton={{

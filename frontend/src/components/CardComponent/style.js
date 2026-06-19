@@ -56,7 +56,7 @@ export const WrapperReportText = styled.div`
 `
 
 export const WrapperPriceText = styled.div`
-    color: rgb(255, 66, 78);
+    color: rgb(124, 58, 237);
     font-size: 16px;
     font-weight: 700;
     display: flex;

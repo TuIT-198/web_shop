@@ -66,7 +66,7 @@ export const WrapperItem = styled.div`
   width: 200px;
   font-weight: bold;
   &:last-child {
-    color: red
+    color: rgb(124, 58, 237)
   }
 `
 export const WrapperItemLabel = styled.div`

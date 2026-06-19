@@ -88,7 +88,7 @@ const MyOrderPage = () => {
             x{item?.amount}
           </div>
         </div>
-        <span style={{ fontSize: '14px', fontWeight: 600, color: '#ff4d4f', flexShrink: 0 }}>
+        <span style={{ fontSize: '14px', fontWeight: 600, color: 'rgb(124, 58, 237)', flexShrink: 0 }}>
           {convertPrice(item?.price)}
         </span>
       </div>
@@ -154,7 +154,7 @@ const MyOrderPage = () => {
                     }}>
                       <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
                         <span style={{ fontSize: '13px', color: '#888' }}>Tổng thanh toán</span>
-                        <span style={{ fontSize: '18px', fontWeight: 700, color: '#ff4d4f' }}>
+                        <span style={{ fontSize: '18px', fontWeight: 700, color: 'rgb(124, 58, 237)' }}>
                           {convertPrice(order?.totalPrice)}
                         </span>
                       </div>

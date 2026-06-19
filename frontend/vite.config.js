@@ -14,4 +14,20 @@ export default defineConfig({
       },
     },
   },
+  optimizeDeps: {
+    include: ['antd', 'react', 'react-dom', 'react-redux', '@reduxjs/toolkit'],
+  },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          'vendor-react': ['react', 'react-dom', 'react-router-dom'],
+          'vendor-antd': ['antd', '@ant-design/icons'],
+          'vendor-redux': ['@reduxjs/toolkit', 'react-redux', 'redux-persist'],
+          'vendor-query': ['@tanstack/react-query'],
+          'vendor-styled': ['styled-components'],
+        },
+      },
+    },
+  },
 });

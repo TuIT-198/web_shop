@@ -1,15 +1,15 @@
-import { message } from "antd";
+import { message as antdMessage } from "antd";
 
 const success = (mes = 'Success') => {
-    message.success(mes);
+    antdMessage.success(mes);
 };
 
 const error = (mes = 'Error') => {
-    message.error(mes);
+    antdMessage.error(mes);
 };
 
 const warning = (mes = 'Warning') => {
-    message.warning(mes);
+    antdMessage.warning(mes);
 };
 
 export { success, error, warning }

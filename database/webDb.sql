@@ -168,7 +168,6 @@ CREATE TRIGGER trigger_orders_updated_at BEFORE UPDATE ON orders FOR EACH ROW EX
 
 -- 1. Admin users (password: "admin123" - bcrypt hash)
 INSERT INTO users (email, password, full_name, is_admin, address, city) VALUES 
-('admin@example.com', '$2a$10$8jlomD81eIWhOVwTbnInxOuSyM4W4cWX20l6hL/5lfx1rNgfk3Yt2', 'Admin System', true, 'Hà Nội', 'Hà Nội'),
 ('admin@gmail.com', '$2a$10$8jlomD81eIWhOVwTbnInxOuSyM4W4cWX20l6hL/5lfx1rNgfk3Yt2', 'Admin Shop', true, 'Hà Nội', 'Hà Nội');
 
 -- 2. Categories
@@ -196,5 +195,5 @@ WHERE (p.name = 'Card màn hình ASUS ROG Strix RTX 4090 24GB' AND c.name = 'VGA
 
 -- 5. Tạo một user thường để test
 INSERT INTO users (email, password, full_name, phone, is_admin, address, city) VALUES
-('customer@example.com', '$2a$10$8jlomD81eIWhOVwTbnInxOuSyM4W4cWX20l6hL/5lfx1rNgfk3Yt2', 'Nguyễn Văn A', '0909123456', false, '12 Mạc Đĩnh Chi', 'Hồ Chí Minh');
+('customer@gmail.com', '$2a$10$8jlomD81eIWhOVwTbnInxOuSyM4W4cWX20l6hL/5lfx1rNgfk3Yt2', 'Nguyễn Văn A', '0909123456', false, '12 Mạc Đĩnh Chi', 'Hồ Chí Minh');
 

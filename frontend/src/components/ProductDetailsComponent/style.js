@@ -37,6 +37,7 @@ export const WrapperPriceTextProduct = styled.h1`
     font-weight: 500;
     padding: 10px;
     margin-top: 10px;
+    color: rgb(124, 58, 237);
 `
 
 export const WrapperAddressProduct = styled.div`
