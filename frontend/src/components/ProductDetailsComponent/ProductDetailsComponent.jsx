@@ -25,7 +25,12 @@ const ProductDetailsComponent = ({idProduct}) => {
     const dispatch = useDispatch()
 
     const onChange = (value) => { 
-        setNumProduct(Number(value))
+        const num = Number(value)
+        if(!num || num < 1) {
+            setNumProduct(1)
+        } else {
+            setNumProduct(Math.floor(num))
+        }
     }
 
     const fetchGetDetailsProduct = async (context) => {
@@ -39,22 +44,31 @@ const ProductDetailsComponent = ({idProduct}) => {
 
 
     useEffect(() => {
-        const orderRedux = order?.orderItems?.find((item) => item.product === productDetails?._id) 
-        if((orderRedux?.amount + numProduct) <= orderRedux?.countInstock || (!orderRedux && productDetails?.countInStock > 0)) {
-            setErrorLimitOrder(false)
-        } else if(productDetails?.countInStock === 0){
+        if(!productDetails) return
+        const orderRedux = order?.orderItems?.find((item) => item.product === productDetails?._id)
+        const currentInCart = orderRedux?.amount || 0
+        const totalAfterAdd = currentInCart + numProduct
+        const stock = productDetails?.countInStock ?? 0
+        if(stock === 0) {
             setErrorLimitOrder(true)
+        } else if(totalAfterAdd > stock) {
+            setErrorLimitOrder(true)
+        } else {
+            setErrorLimitOrder(false)
         }
-    },[numProduct])
+    },[numProduct, productDetails, order?.orderItems])
 
     useEffect(() => {
         if(order.isSuccessOrder) {
             message.success('Đã thêm vào giỏ hàng')
         }
+        if(order.isErrorOrder) {
+            message.error('Số lượng chọn mua vượt quá số lượng tồn kho')
+        }
         return () => {
             dispatch(resetOrder())
         }
-    }, [order.isSuccessOrder])
+    }, [order.isSuccessOrder, order.isErrorOrder])
 
     const handleChangeCount = (type, limited) => {
         if(type === 'increase') {
@@ -73,33 +87,35 @@ const ProductDetailsComponent = ({idProduct}) => {
         if(!user?.id) {
             navigate('/sign-in', {state: location?.pathname})
         }else {
-            // {
-            //     name: { type: String, required: true },
-            //     amount: { type: Number, required: true },
-            //     image: { type: String, required: true },
-            //     price: { type: Number, required: true },
-            //     product: {
-            //         type: mongoose.Schema.Types.ObjectId,
-            //         ref: 'Product',
-            //         required: true,
-            //     },
-            // },
-            const orderRedux = order?.orderItems?.find((item) => item.product === productDetails?._id)
-            if((orderRedux?.amount + numProduct) <= orderRedux?.countInstock || (!orderRedux && productDetails?.countInStock > 0)) {
-                dispatch(addOrderProduct({
-                    orderItem: {
-                        name: productDetails?.name,
-                        amount: numProduct,
-                        image: productDetails?.image,
-                        price: Number(productDetails?.price),
-                        product: productDetails?._id,
-                        discount: Number(productDetails?.discount) || 0,
-                        countInstock: productDetails?.countInStock
-                    }
-                }))
-            } else {
+            const stock = productDetails?.countInStock ?? 0
+            if(stock === 0) {
                 setErrorLimitOrder(true)
+                message.error('Sản phẩm đã hết hàng')
+                return
             }
+            const orderRedux = order?.orderItems?.find((item) => item.product === productDetails?._id)
+            const currentInCart = orderRedux?.amount || 0
+            if((currentInCart + numProduct) > stock) {
+                setErrorLimitOrder(true)
+                const remaining = stock - currentInCart
+                if(remaining <= 0) {
+                    message.error(`Sản phẩm đã có ${currentInCart} trong giỏ hàng, không thể thêm nữa`)
+                } else {
+                    message.error(`Chỉ có thể thêm tối đa ${remaining} sản phẩm nữa (tồn kho: ${stock}, trong giỏ: ${currentInCart})`)
+                }
+                return
+            }
+            dispatch(addOrderProduct({
+                orderItem: {
+                    name: productDetails?.name,
+                    amount: numProduct,
+                    image: productDetails?.image,
+                    price: Number(productDetails?.price),
+                    product: productDetails?._id,
+                    discount: Number(productDetails?.discount) || 0,
+                    countInstock: productDetails?.countInStock
+                }
+            }))
         }
     }
 
@@ -156,7 +172,7 @@ const ProductDetailsComponent = ({idProduct}) => {
                                 textbutton={'Đặt mua'}
                                 styleTextButton={{ color: '#fff', fontSize: '15px', fontWeight: '700' }}
                             />
-                            {errorLimitOrder && <div style={{color: 'red'}}>Sản phẩm đã hết hàng</div>}
+                            {errorLimitOrder && <div style={{color: 'red', fontWeight: 500}}>{productDetails?.countInStock === 0 ? 'Sản phẩm đã hết hàng' : 'Số lượng chọn mua vượt quá số lượng tồn kho'}</div>}
                         </div>
                     </Col>
                 </Row >

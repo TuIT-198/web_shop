@@ -317,30 +317,42 @@ const AdminProduct = () => {
   })
 
   useEffect(() => {
-    if (isSuccess && data?.status === 'OK') {
-      message.success()
-      handleCancel()
+    if (isSuccess) {
+      if (data?.status === 'OK') {
+        message.success('Tạo sản phẩm thành công')
+        handleCancel()
+      } else {
+        message.error(data?.message || 'Có lỗi xảy ra khi tạo sản phẩm')
+      }
     } else if (isError) {
-      message.error()
+      message.error('Lỗi hệ thống khi tạo sản phẩm')
     }
-  }, [isSuccess])
+  }, [isSuccess, isError, data])
 
   useEffect(() => {
-    if (isSuccessDelectedMany && dataDeletedMany?.status === 'OK') {
-      message.success()
+    if (isSuccessDelectedMany) {
+      if (dataDeletedMany?.status === 'OK') {
+        message.success('Xóa danh sách sản phẩm thành công')
+      } else {
+        message.error(dataDeletedMany?.message || 'Có lỗi xảy ra khi xóa danh sách sản phẩm')
+      }
     } else if (isErrorDeletedMany) {
-      message.error()
+      message.error('Lỗi hệ thống khi xóa danh sách sản phẩm')
     }
-  }, [isSuccessDelectedMany])
+  }, [isSuccessDelectedMany, isErrorDeletedMany, dataDeletedMany])
 
   useEffect(() => {
-    if (isSuccessDelected && dataDeleted?.status === 'OK') {
-      message.success()
-      handleCancelDelete()
+    if (isSuccessDelected) {
+      if (dataDeleted?.status === 'OK') {
+        message.success('Xóa sản phẩm thành công')
+        handleCancelDelete()
+      } else {
+        message.error(dataDeleted?.message || 'Có lỗi xảy ra khi xóa sản phẩm')
+      }
     } else if (isErrorDeleted) {
-      message.error()
+      message.error('Lỗi hệ thống khi xóa sản phẩm')
     }
-  }, [isSuccessDelected])
+  }, [isSuccessDelected, isErrorDeleted, dataDeleted])
 
   const handleCloseDrawer = () => {
     setIsOpenDrawer(false);
@@ -351,19 +363,24 @@ const AdminProduct = () => {
       rating: '',
       image: '',
       type: '',
-      countInStock: ''
+      countInStock: '',
+      discount: ''
     })
     form.resetFields()
   };
 
   useEffect(() => {
-    if (isSuccessUpdated && dataUpdated?.status === 'OK') {
-      message.success()
-      handleCloseDrawer()
+    if (isSuccessUpdated) {
+      if (dataUpdated?.status === 'OK') {
+        message.success('Cập nhật sản phẩm thành công')
+        handleCloseDrawer()
+      } else {
+        message.error(dataUpdated?.message || 'Có lỗi xảy ra khi cập nhật sản phẩm')
+      }
     } else if (isErrorUpdated) {
-      message.error()
+      message.error('Lỗi hệ thống khi cập nhật sản phẩm')
     }
-  }, [isSuccessUpdated])
+  }, [isSuccessUpdated, isErrorUpdated, dataUpdated])
 
   const handleCancelDelete = () => {
     setIsModalOpenDelete(false)
@@ -393,16 +410,16 @@ const AdminProduct = () => {
     form.resetFields()
   };
 
-  const onFinish = () => {
+  const onFinish = (values) => {
     const params = {
-      name: stateProduct.name,
-      price: stateProduct.price,
-      description: stateProduct.description,
-      rating: stateProduct.rating,
-      image: stateProduct.image,
-      type: stateProduct.type === 'add_type' ? stateProduct.newType : stateProduct.type,
-      countInStock: stateProduct.countInStock,
-      discount: stateProduct.discount,
+      name: values.name,
+      price: values.price,
+      description: values.description,
+      rating: values.rating,
+      image: values.image,
+      type: values.type === 'add_type' ? values.newType : values.type,
+      countInStock: values.countInStock,
+      discount: values.discount,
       token: user?.access_token
     }
     mutation.mutate(params, {
@@ -412,17 +429,49 @@ const AdminProduct = () => {
     })
   }
 
+  const numericFields = ['price', 'countInStock', 'rating', 'discount']
+  const fieldLabels = {
+    price: 'Giá',
+    countInStock: 'Tồn kho',
+    rating: 'Đánh giá',
+    discount: 'Giảm giá'
+  }
+
   const handleOnchange = (e) => {
+    const { name, value } = e.target
+    let newValue = value
+    if (numericFields.includes(name)) {
+      if (name === 'rating' || name === 'discount') {
+        newValue = value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1')
+      } else {
+        newValue = value.replace(/[^0-9]/g, '')
+      }
+      if (newValue !== value) {
+        message.error(`${fieldLabels[name]} chỉ được nhập số`)
+      }
+    }
     setStateProduct({
       ...stateProduct,
-      [e.target.name]: e.target.value
+      [name]: newValue
     })
   }
 
   const handleOnchangeDetails = (e) => {
+    const { name, value } = e.target
+    let newValue = value
+    if (numericFields.includes(name)) {
+      if (name === 'rating' || name === 'discount') {
+        newValue = value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1')
+      } else {
+        newValue = value.replace(/[^0-9]/g, '')
+      }
+      if (newValue !== value) {
+        message.error(`${fieldLabels[name]} chỉ được nhập số`)
+      }
+    }
     setStateProductDetails({
       ...stateProductDetails,
-      [e.target.name]: e.target.value
+      [name]: newValue
     })
   }
 
@@ -449,8 +498,8 @@ const AdminProduct = () => {
     })
     form.setFieldsValue({ image: file.preview })
   }
-  const onUpdateProduct = () => {
-    mutationUpdate.mutate({ id: rowSelected, token: user?.access_token, ...stateProductDetails }, {
+  const onUpdateProduct = (values) => {
+    mutationUpdate.mutate({ id: rowSelected, token: user?.access_token, ...values }, {
       onSettled: () => {
         queryProduct.refetch()
       }
@@ -529,14 +578,20 @@ const AdminProduct = () => {
             <Form.Item
               label="Tồn kho"
               name="countInStock"
-              rules={[{ required: true, message: 'Vui lòng nhập số lượng tồn kho!' }]}
+              rules={[
+                { required: true, message: 'Vui lòng nhập số lượng tồn kho!' },
+                { pattern: /^[0-9]+$/, message: 'Số lượng tồn kho phải là số nguyên không âm!' }
+              ]}
             >
               <InputComponent value={stateProduct.countInStock} onChange={handleOnchange} name="countInStock" />
             </Form.Item>
             <Form.Item
               label="Giá"
               name="price"
-              rules={[{ required: true, message: 'Vui lòng nhập giá!' }]}
+              rules={[
+                { required: true, message: 'Vui lòng nhập giá!' },
+                { pattern: /^[0-9]+$/, message: 'Giá sản phẩm phải là số nguyên không âm!' }
+              ]}
             >
               <InputComponent value={stateProduct.price} onChange={handleOnchange} name="price" />
             </Form.Item>
@@ -550,14 +605,20 @@ const AdminProduct = () => {
             <Form.Item
               label="Đánh giá"
               name="rating"
-              rules={[{ required: true, message: 'Vui lòng nhập đánh giá!' }]}
+              rules={[
+                { required: true, message: 'Vui lòng nhập đánh giá!' },
+                { pattern: /^(?:[0-5](?:\.\d+)?|5)$/, message: 'Đánh giá phải là số từ 0 đến 5!' }
+              ]}
             >
               <InputComponent value={stateProduct.rating} onChange={handleOnchange} name="rating" />
             </Form.Item>
             <Form.Item
               label="Giảm giá (%)"
               name="discount"
-              rules={[{ required: true, message: 'Vui lòng nhập % giảm giá!' }]}
+              rules={[
+                { required: true, message: 'Vui lòng nhập % giảm giá!' },
+                { pattern: /^[0-9]+$/, message: 'Giảm giá phải là số nguyên không âm!' }
+              ]}
             >
               <InputComponent value={stateProduct.discount} onChange={handleOnchange} name="discount" />
             </Form.Item>
@@ -618,14 +679,20 @@ const AdminProduct = () => {
             <Form.Item
               label="Tồn kho"
               name="countInStock"
-              rules={[{ required: true, message: 'Vui lòng nhập số lượng!' }]}
+              rules={[
+                { required: true, message: 'Vui lòng nhập số lượng!' },
+                { pattern: /^[0-9]+$/, message: 'Số lượng tồn kho phải là số nguyên không âm!' }
+              ]}
             >
               <InputComponent value={stateProductDetails.countInStock} onChange={handleOnchangeDetails} name="countInStock" />
             </Form.Item>
             <Form.Item
               label="Giá"
               name="price"
-              rules={[{ required: true, message: 'Vui lòng nhập giá!' }]}
+              rules={[
+                { required: true, message: 'Vui lòng nhập giá!' },
+                { pattern: /^[0-9]+$/, message: 'Giá sản phẩm phải là số nguyên không âm!' }
+              ]}
             >
               <InputComponent value={stateProductDetails.price} onChange={handleOnchangeDetails} name="price" />
             </Form.Item>
@@ -639,14 +706,20 @@ const AdminProduct = () => {
             <Form.Item
               label="Đánh giá"
               name="rating"
-              rules={[{ required: true, message: 'Vui lòng nhập đánh giá!' }]}
+              rules={[
+                { required: true, message: 'Vui lòng nhập đánh giá!' },
+                { pattern: /^(?:[0-5](?:\.\d+)?|5)$/, message: 'Đánh giá phải là số từ 0 đến 5!' }
+              ]}
             >
               <InputComponent value={stateProductDetails.rating} onChange={handleOnchangeDetails} name="rating" />
             </Form.Item>
             <Form.Item
               label="Giảm giá"
               name="discount"
-              rules={[{ required: true, message: 'Vui lòng nhập % giảm giá!' }]}
+              rules={[
+                { required: true, message: 'Vui lòng nhập % giảm giá!' },
+                { pattern: /^[0-9]+$/, message: 'Giảm giá phải là số nguyên không âm!' }
+              ]}
             >
               <InputComponent value={stateProductDetails.discount} onChange={handleOnchangeDetails} name="discount" />
             </Form.Item>

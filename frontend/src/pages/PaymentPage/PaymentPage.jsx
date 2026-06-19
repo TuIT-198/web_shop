@@ -199,10 +199,27 @@ const PaymentPage = () => {
           }
         })
       }
+=======
+      const arrayOrdered = []
+      order?.orderItemsSelected?.forEach(element => {
+        arrayOrdered.push(element.product)
+      });
+      dispatch(removeAllOrderProduct({listChecked: arrayOrdered}))
+      message.success('Đặt hàng thành công')
+      navigate('/orderSuccess', {
+        state: {
+          delivery: delivery,
+          payment: payment,
+          orders: order?.orderItemsSelected,
+          totalPriceMemo: totalPriceMemo
+        }
+      })
+    } else if (isSuccess && dataAdd?.status === 'ERR') {
+      message.error(dataAdd?.message || 'Đặt hàng thất bại')
     } else if (isError) {
       message.error('Đã xảy ra lỗi khi đặt hàng')
     }
-  }, [isSuccess, isError])
+  }, [isSuccess, isError, dataAdd])
 
   const handleCancleUpdate = () => {
     setStateUserDetails({
