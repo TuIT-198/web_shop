@@ -1,5 +1,5 @@
-const { createVNPayUrl, verifyVNPayReturn } = require('../utils/VNPayHelper');
-const OrderService = require('../services/OrderService');
+const { createVNPayUrl, verifyVNPayReturn } = require("../utils/VNPayHelper");
+const OrderService = require("../services/OrderService");
 
 // ==================== VNPAY ====================
 
@@ -9,17 +9,19 @@ const OrderService = require('../services/OrderService');
  * Tạo URL thanh toán VNPay và redirect frontend đến đó
  */
 const vnpayCreateUrl = async (req, res) => {
-    try {
-        const { orderId, amount, bankCode } = req.body;
-        if (!orderId || !amount) {
-            return res.status(400).json({ status: 'ERR', message: 'Thiếu orderId hoặc amount' });
-        }
-        const paymentUrl = createVNPayUrl(req, orderId, Number(amount), bankCode);
-        return res.status(200).json({ status: 'OK', data: { paymentUrl } });
-    } catch (e) {
-        console.error('VNPay create URL error:', e);
-        return res.status(500).json({ status: 'ERR', message: e.message });
+  try {
+    const { orderId, amount, bankCode } = req.body;
+    if (!orderId || !amount) {
+      return res
+        .status(400)
+        .json({ status: "ERR", message: "Thiếu orderId hoặc amount" });
     }
+    const paymentUrl = createVNPayUrl(req, orderId, Number(amount), bankCode);
+    return res.status(200).json({ status: "OK", data: { paymentUrl } });
+  } catch (e) {
+    console.error("VNPay create URL error:", e);
+    return res.status(500).json({ status: "ERR", message: e.message });
+  }
 };
 
 /**
@@ -27,27 +29,27 @@ const vnpayCreateUrl = async (req, res) => {
  * VNPay gắn các query params vào URL này
  */
 const vnpayReturn = async (req, res) => {
-    try {
-        const vnp_Params = { ...req.query };
-        const { isSuccess, orderId } = verifyVNPayReturn(vnp_Params);
-        const frontendBaseUrl = process.env.FRONTEND_URL || 'http://localhost:3000';
+  try {
+    const vnp_Params = { ...req.query };
+    const { isSuccess, orderId } = verifyVNPayReturn(vnp_Params);
+    const frontendBaseUrl = process.env.FRONTEND_URL || "http://localhost:3000";
 
-        if (isSuccess && orderId) {
-            const result = await OrderService.finalizeOrderAfterPayment(orderId);
-        } else {
-            if (orderId) {
-                await OrderService.cancelOrderAfterPaymentFailure(orderId);
-            }        
-        }
-         return res.redirect(`${frontendBaseUrl}/my-order`);
-    } catch (e) {
-        console.error('VNPay return error:', e);
-        const frontendBaseUrl = process.env.FRONTEND_URL || 'http://localhost:3000';
-        return res.redirect(`${frontendBaseUrl}/my-order`);
+    if (isSuccess && orderId) {
+      const result = await OrderService.finalizeOrderAfterPayment(orderId);
+    } else {
+      if (orderId) {
+        await OrderService.cancelOrderAfterPaymentFailure(orderId);
+      }
     }
+    return res.redirect(`${frontendBaseUrl}/my-order`);
+  } catch (e) {
+    console.error("VNPay return error:", e);
+    const frontendBaseUrl = process.env.FRONTEND_URL || "http://localhost:3000";
+    return res.redirect(`${frontendBaseUrl}/?redirect=my-order`);
+  }
 };
 
 module.exports = {
-    vnpayCreateUrl,
-    vnpayReturn
+  vnpayCreateUrl,
+  vnpayReturn,
 };

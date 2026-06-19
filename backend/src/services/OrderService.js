@@ -72,6 +72,7 @@ const createOrder = async (newOrder) => {
     paidAt,
     email,
   } = newOrder;
+
   const t = await sequelize.transaction();
   try {
     // Validate required fields
@@ -92,7 +93,7 @@ const createOrder = async (newOrder) => {
       };
     }
 
-    // Validate quantities - reject negative, zero, or non-numeric amounts
+    // Validate quantities
     const invalidItems = orderItems.filter(
       (item) =>
         !item.amount || item.amount < 1 || !Number.isInteger(item.amount),
@@ -106,12 +107,20 @@ const createOrder = async (newOrder) => {
       };
     }
 
-    const insufficientItems = [];
     const isOnlinePayment = paymentMethod === "vnpay";
+    const productIds = orderItems.map((item) => item.product);
 
-    // Stock validation and COD stock deduction
+    const productsData = await Product.findAll({
+      where: { _id: productIds },
+      transaction: t,
+    });
+
+    // Chuyển mảng sản phẩm thành Map để tìm kiếm nhanh trong memory (O(1))
+    const productsMap = new Map(productsData.map((p) => [p._id.toString(), p]));
+    const insufficientItems = [];
+
+    // Kiểm tra tồn kho và cập nhật (trong memory + database)
     for (const orderItem of orderItems) {
-      // Validate product ID exists
       if (!orderItem.product || !orderItem.amount) {
         await t.rollback();
         return {
@@ -120,40 +129,24 @@ const createOrder = async (newOrder) => {
         };
       }
 
-      const productData = await Product.findOne({
-        where: {
-          _id: orderItem.product,
-          countInStock: { [Op.gte]: orderItem.amount },
-        },
-        transaction: t,
-      });
+      const product = productsMap.get(orderItem.product.toString());
 
-      if (!productData) {
-        // Sản phẩm không đủ hàng hoặc không tồn tại → lấy thông tin để báo lỗi
-        const existingProduct = await Product.findOne({
-          where: { _id: orderItem.product },
-          transaction: t,
-        });
-        if (!existingProduct) {
-          continue; // Nếu sản phẩm không tồn tại, bỏ qua để tránh lỗi
-        }
+      if (!product || product.countInStock < orderItem.amount) {
         insufficientItems.push({
-          name: orderItem.name || existingProduct?.name || orderItem.product,
-          currentStock: existingProduct?.countInStock ?? 0,
+          name: orderItem.name || product?.name || orderItem.product,
+          currentStock: product ? product.countInStock : 0,
           requested: orderItem.amount,
         });
       } else if (!isOnlinePayment) {
-        // COD: trừ tồn kho ngay lập tức
-        await productData.update(
+        // COD: Trực tiếp trừ tồn kho của sản phẩm đã tìm thấy (không cần find lại)
+        await product.update(
           {
-            countInStock: productData.countInStock - orderItem.amount,
-            selled: (productData.selled || 0) + orderItem.amount,
+            countInStock: product.countInStock - orderItem.amount,
+            selled: (product.selled || 0) + orderItem.amount,
           },
           { transaction: t },
         );
       }
-      // VNPay: sản phẩm đủ hàng → không trừ tồn kho ngay,
-      // việc trừ sẽ được thực hiện sau khi VNPay callback thành công (finalizeOrderAfterPayment)
     }
 
     if (insufficientItems.length) {
@@ -172,6 +165,7 @@ const createOrder = async (newOrder) => {
       };
     }
 
+    // Tạo Order
     const createdOrder = await Order.create(
       {
         userId: user,
@@ -186,19 +180,17 @@ const createOrder = async (newOrder) => {
       { transaction: t },
     );
 
-    for (const item of orderItems) {
-      await OrderItem.create(
-        {
-          orderId: createdOrder._id,
-          productId: item.product,
-          quantity: item.amount,
-          unitPrice: Number(item.price),
-          discount: item.discount || 0,
-        },
-        { transaction: t },
-      );
-    }
+    const orderItemsData = orderItems.map((item) => ({
+      orderId: createdOrder._id,
+      productId: item.product,
+      quantity: item.amount,
+      unitPrice: Number(item.price),
+      discount: item.discount || 0,
+    }));
 
+    await OrderItem.bulkCreate(orderItemsData, { transaction: t });
+
+    // Tạo địa chỉ giao hàng
     await ShippingAddress.create(
       {
         orderId: createdOrder._id,
@@ -214,17 +206,15 @@ const createOrder = async (newOrder) => {
 
     if (createdOrder) {
       if (!isOnlinePayment) {
-        // Chỉ gửi email ngay nếu là COD
-        try {
-          // Validate email format before sending
-          if (email && email.match(/^[^\s@]+@[^\s@]+\.[^\s@]+$/)) {
-            await EmailService.sendEmailCreateOrder(email, orderItems);
-          } else {
-            console.warn(`Invalid email format: ${email}`);
-          }
-        } catch (emailErr) {
-          console.error("Email send failed (non-fatal):", emailErr.message);
-          // Don't fail the order creation if email fails
+        if (email && email.match(/^[^\s@]+@[^\s@]+\.[^\s@]+$/)) {
+          EmailService.sendEmailCreateOrder(email, orderItems).catch(
+            (emailErr) => {
+              console.error(
+                "Email send failed in background (non-fatal):",
+                emailErr.message,
+              );
+            },
+          );
         }
       }
       return {
@@ -263,13 +253,34 @@ const finalizeOrderAfterPayment = async (orderId) => {
       return { status: "OK", message: "Order already paid" };
     }
 
-    // Deduct stock for each item
+    const insufficientItems = [];
     for (const item of order.OrderItems) {
       const productData = await Product.findOne({
         where: {
           _id: item.productId,
           countInStock: { [Op.gte]: item.quantity },
         },
+        transaction: t,
+      });
+      if (!productData) {
+        insufficientItems.push({
+          productId: item.productId,
+          quantity: item.quantity,
+        });
+      }
+    }
+
+    if (insufficientItems.length > 0) {
+      await t.rollback();
+      return {
+        status: "ERR",
+        message: `Các sản phẩm sau hết hàng: ${insufficientItems.map((i) => i.productId).join(", ")}. Vui lòng liên hệ hỗ trợ để hoàn tiền.`,
+        data: { insufficientItems },
+      };
+    }
+
+    for (const item of order.OrderItems) {
+      const productData = await Product.findByPk(item.productId, {
         transaction: t,
       });
 
@@ -281,17 +292,6 @@ const finalizeOrderAfterPayment = async (orderId) => {
           },
           { transaction: t },
         );
-      } else {
-        // Không đủ tồn kho -> huỷ đơn, cần hoàn tiền
-        await order.update(
-          { status: "cancelled", paymentStatus: "refund_pending" },
-          { transaction: t },
-        );
-        await t.commit();
-        return {
-          status: "ERR",
-          message: `Sản phẩm ${item.productId} hết hàng. Đơn hàng bị huỷ. Cần hoàn tiền.`,
-        };
       }
     }
 
@@ -303,10 +303,11 @@ const finalizeOrderAfterPayment = async (orderId) => {
       },
       { transaction: t },
     );
-    console.log(`Order ${orderId} marked as paid.`);
-    await t.commit();
 
-    // Gửi email sau khi commit thành công
+    await t.commit();
+    console.log(`Order ${orderId} marked as paid.`);
+
+    // Gửi email (ngoài transaction)
     const userEmail = order.user && order.user.email;
     if (userEmail) {
       const emailItems = order.OrderItems.map((i) => ({
@@ -316,7 +317,7 @@ const finalizeOrderAfterPayment = async (orderId) => {
         amount: i.quantity,
       }));
       try {
-        await EmailService.sendEmailCreateOrder(userEmail, emailItems);
+        EmailService.sendEmailCreateOrder(userEmail, emailItems);
       } catch (err) {
         console.error(
           "Failed to send email on finalize (non-fatal):",
@@ -416,17 +417,41 @@ const cancelOrderDetails = async (id, data) => {
       }
     }
 
-    const deletedOrder = await Order.destroy({
-      where: { _id: id },
-      transaction: t,
-    });
-    if (deletedOrder === 0) {
+    const order = await Order.findByPk(id, { transaction: t });
+    if (!order) {
       await t.rollback();
       return {
         status: "ERR",
         message: "Đơn hàng không tồn tại",
       };
     }
+
+    if (order.status === "cancelled") {
+      await t.rollback();
+      return {
+        status: "ERR",
+        message: "Đơn hàng đã bị hủy trước đó",
+      };
+    }
+    if (
+      order.status === "delivered" ||
+      order.status === "shipping" ||
+      order.status === "paid" ||
+      order.paymentStatus === "paid"
+    ) {
+      await t.rollback();
+      return {
+        status: "ERR",
+        message: "Đơn hàng đã được giao hoặc đã thanh toán, không thể hủy",
+      };
+    }
+
+    await order.update(
+      {
+        status: "cancelled",
+      },
+      { transaction: t },
+    );
 
     await t.commit();
     return {
