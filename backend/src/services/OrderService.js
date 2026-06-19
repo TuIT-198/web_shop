@@ -472,7 +472,7 @@ const cancelOrderAfterPaymentFailure = async (orderId) => {
         paymentStatus: "unpaid",
       },
       {
-        where: { id: orderId },
+        where: { _id: orderId },
       },
     );
   } catch (error) {

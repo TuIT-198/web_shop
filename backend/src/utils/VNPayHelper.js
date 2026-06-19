@@ -58,7 +58,7 @@ const verifyVNPayReturn = (vnp_Params) => {
     const hmac = crypto.createHmac("sha512", secretKey);
     const signed = hmac.update(Buffer.from(signData, 'utf-8')).digest("hex");
 
-    if (secureHash === signed) {
+    if (secureHash && secureHash.toLowerCase() === signed.toLowerCase()) {
         return { isSuccess: vnp_Params['vnp_ResponseCode'] === '00', orderId: vnp_Params['vnp_TxnRef'] };
     } else {
         return { isSuccess: false, orderId: null };
