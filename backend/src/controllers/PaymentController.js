@@ -30,17 +30,12 @@ const vnpayReturn = async (req, res) => {
     try {
         const vnp_Params = { ...req.query };
         const { isSuccess, orderId } = verifyVNPayReturn(vnp_Params);
-
-        // Định nghĩa URL gốc của Frontend. Có thể lấy từ biến môi trường hoặc gõ cứng.
         const frontendBaseUrl = process.env.FRONTEND_URL || 'http://localhost:3000';
 
         if (isSuccess && orderId) {
-            // Trường hợp thanh toán thành công
             const result = await OrderService.finalizeOrderAfterPayment(orderId);
         } else {
-            // Trường hợp người dùng hủy thanh toán hoặc có lỗi
             if (orderId) {
-                // Cập nhật trạng thái đơn hàng thành failed và unpaid
                 await OrderService.cancelOrderAfterPaymentFailure(orderId);
             }        
         }
