@@ -212,6 +212,9 @@ const OrderAdmin = () => {
         address: `${order?.shippingAddress?.address}, ${order?.shippingAddress?.city}`,
         paymentMethod:
           orderContant.payment[order?.paymentMethod] || order?.paymentMethod,
+        paymentStatus: order?.isPaid
+          ? "paid"
+          : order?.paymentStatus || "unpaid",
         rawTotalPrice: order?.totalPrice,
         totalPrice: convertPrice(order?.totalPrice),
       };
