@@ -34,6 +34,7 @@ import Loading from "../../components/LoadingComponent/Loading";
 import * as message from "../../components/Message/Message";
 import { updateUser } from "../../redux/slides/userSlide";
 import { useNavigate } from "react-router-dom";
+import AddressSelect from "../../components/AddressSelect/AddressSelect";
 
 const OrderPage = () => {
   const order = useSelector((state) => state.order);
@@ -786,17 +787,6 @@ const OrderPage = () => {
               />
             </Form.Item>
             <Form.Item
-              label="Thành phố"
-              name="city"
-              rules={[{ required: true, message: "Vui lòng nhập thành phố!" }]}
-            >
-              <InputComponent
-                value={stateUserDetails["city"]}
-                onChange={handleOnchangeDetails}
-                name="city"
-              />
-            </Form.Item>
-            <Form.Item
               label="Số điện thoại"
               name="phone"
               rules={[
@@ -812,14 +802,19 @@ const OrderPage = () => {
 
             <Form.Item
               label="Địa chỉ"
-              name="address"
-              rules={[{ required: true, message: "Vui lòng nhập địa chỉ!" }]}
+              required
             >
-              <InputComponent
-                value={stateUserDetails.address}
-                onChange={handleOnchangeDetails}
-                name="address"
+              <AddressSelect 
+                onChange={(newAddress, newCity) => {
+                  setStateUserDetails(prev => ({ ...prev, address: newAddress, city: newCity }));
+                  form.setFieldsValue({ address: newAddress, city: newCity });
+                }}
               />
+              {stateUserDetails.address && (
+                <div style={{ fontSize: '12px', color: '#888', marginTop: '8px' }}>
+                  Địa chỉ đang lưu: <b>{stateUserDetails.address}</b>
+                </div>
+              )}
             </Form.Item>
           </Form>
         </Loading>

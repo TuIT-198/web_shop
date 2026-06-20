@@ -13,6 +13,7 @@ import { updateUser } from '../../redux/slides/userSlide'
 import { Button } from 'antd'
 import { UploadOutlined } from '@ant-design/icons'
 import { getBase64 } from '../../utils'
+import AddressSelect from '../../components/AddressSelect/AddressSelect'
 
 const ProfilePage = () => {
     const user = useSelector((state) => state.user)
@@ -105,13 +106,24 @@ const ProfilePage = () => {
                         <WrapperLabel style={{ width: '120px', minWidth: '120px' }} htmlFor="phone">Điện thoại</WrapperLabel>
                         <InputForm style={{ flex: 1 }} id="phone" value={phone} onChange={handleOnchangePhone} />
                     </WrapperInput>
-                    <WrapperInput style={{ display: 'flex', alignItems: 'center', width: '100%' }}>
-                        <WrapperLabel style={{ width: '120px', minWidth: '120px' }} htmlFor="city">Thành phố</WrapperLabel>
-                        <InputForm style={{ flex: 1 }} id="city" value={city} onChange={handleOnchangeCity} />
-                    </WrapperInput>
-                    <WrapperInput style={{ display: 'flex', alignItems: 'center', width: '100%' }}>
-                        <WrapperLabel style={{ width: '120px', minWidth: '120px' }} htmlFor="address">Địa chỉ</WrapperLabel>
-                        <InputForm style={{ flex: 1 }} id="address" value={address} onChange={handleOnchangeAddress} />
+                    <WrapperInput style={{ display: 'flex', alignItems: 'flex-start', width: '100%' }}>
+                        <WrapperLabel style={{ width: '120px', minWidth: '120px', marginTop: '10px' }} htmlFor="address">Địa chỉ</WrapperLabel>
+                        <div style={{ flex: 1 }}>
+                            <AddressSelect 
+                                address={address} 
+                                city={city} 
+                                onChange={(newAddress, newCity) => {
+                                    setAddress(newAddress);
+                                    setCity(newCity);
+                                }} 
+                            />
+                            {/* Hiển thị địa chỉ hiện tại bên dưới để người dùng biết nếu chưa chọn lại */}
+                            {address && (
+                                <div style={{ fontSize: '12px', color: '#888', marginTop: '8px' }}>
+                                    Địa chỉ hiện tại đang lưu: <b>{address}</b>
+                                </div>
+                            )}
+                        </div>
                     </WrapperInput>
                     <WrapperInput style={{ display: 'flex', alignItems: 'center', width: '100%', gap: '15px' }}>
                         <WrapperLabel style={{ width: '120px', minWidth: '120px' }} htmlFor="avatar">Ảnh đại diện</WrapperLabel>
