@@ -213,7 +213,27 @@ const getAllProduct = async (limit, page, sort, filter) => {
                     productMap.set(p._id, p);
                 }
             });
-            const merged = Array.from(productMap.values());
+            let merged = Array.from(productMap.values());
+
+            // Re-sort the merged array
+            if (sort) {
+                const sortField = sort[1];
+                const sortOrder = sort[0].toUpperCase();
+                merged.sort((a, b) => {
+                    const valA = a.getDataValue ? a.getDataValue(sortField) : a[sortField];
+                    const valB = b.getDataValue ? b.getDataValue(sortField) : b[sortField];
+                    if (valA < valB) return sortOrder === 'ASC' ? -1 : 1;
+                    if (valA > valB) return sortOrder === 'ASC' ? 1 : -1;
+                    return 0;
+                });
+            } else {
+                merged.sort((a, b) => {
+                    const timeA = a.createdAt ? new Date(a.createdAt).getTime() : 0;
+                    const timeB = b.createdAt ? new Date(b.createdAt).getTime() : 0;
+                    return timeB - timeA;
+                });
+            }
+
             totalProduct = merged.length;
 
             // Manual pagination

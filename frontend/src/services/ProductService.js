@@ -11,10 +11,15 @@ export const getAllProduct = async (search, limit) => {
     return res.data
 }
 
-export const getProductType = async (type, page, limit) => {
+export const getProductType = async (type, page, limit, sort) => {
     if (type) {
-        const res = await axios.get(`${import.meta.env.VITE_API_URL}/product/get-all?filter=type&filter=${type}&limit=${limit}&page=${page}`)
-        return res.data
+        let url = `${import.meta.env.VITE_API_URL}/product/get-all?filter=type&filter=${encodeURIComponent(type)}&limit=${limit}&page=${page}`;
+        if (sort) {
+            const [field, order] = sort.split('-');
+            url += `&sort=${order}&sort=${field}`;
+        }
+        const res = await axios.get(url);
+        return res.data;
     }
 }
 

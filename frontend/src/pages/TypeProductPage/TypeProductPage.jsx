@@ -1,6 +1,6 @@
 import React, { Fragment } from 'react'
 import CardComponent from '../../components/CardComponent/CardComponent'
-import { Col, Pagination, Row } from 'antd'
+import { Col, Pagination, Row, Select } from 'antd'
 import { WrapperProducts } from './style'
 import { useLocation } from 'react-router-dom'
 import * as ProductService from '../../services/ProductService'
@@ -36,9 +36,11 @@ const TypeProductPage = () => {
         limit: 10,
         total: 1,
     })
-    const fetchProductType = async (type, page, limit) => {
+    const [sortType, setSortType] = useState('')
+
+    const fetchProductType = async (type, page, limit, sort) => {
         setLoading(true)
-        const res = await ProductService.getProductType(type, page, limit)
+        const res = await ProductService.getProductType(type, page, limit, sort)
         if(res?.status == 'OK') {
             setLoading(false)
             setProducts(res?.data)
@@ -50,9 +52,13 @@ const TypeProductPage = () => {
 
     useEffect(() => {
         if(state){
-            fetchProductType(state, panigate.page, panigate.limit)
+            fetchProductType(state, panigate.page, panigate.limit, sortType)
         }
-    }, [state,panigate.page, panigate.limit])
+    }, [state,panigate.page, panigate.limit, sortType])
+
+    const handleSortChange = (value) => {
+        setSortType(value)
+    }
 
 
     const onChange = (current, pageSize) => {
@@ -75,6 +81,26 @@ const TypeProductPage = () => {
                 <div style={{ width: '1270px', margin: '0 auto' }}>
                     <Row style={{ paddingTop: '10px' }}>
                         <Col span={24} style={{display: 'flex', flexDirection: 'column', justifyContent: 'space-between'}}>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', flexWrap: 'wrap', gap: '15px' }}>
+                                <h3 style={{ margin: 0, fontWeight: 'bold' }}>
+                                    Danh mục: {state}
+                                </h3>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                                    <span style={{ fontSize: '14px', color: '#555' }}>Sắp xếp:</span>
+                                    <Select
+                                        defaultValue=""
+                                        style={{ width: 180 }}
+                                        onChange={handleSortChange}
+                                        options={[
+                                            { value: '', label: 'Mặc định' },
+                                            { value: 'price-asc', label: 'Giá tăng dần' },
+                                            { value: 'price-desc', label: 'Giá giảm dần' },
+                                            { value: 'rating-desc', label: 'Đánh giá cao nhất' },
+                                            { value: 'createdAt-desc', label: 'Mới nhất' },
+                                        ]}
+                                    />
+                                </div>
+                            </div>
                             <WrapperProducts >
                                 {products?.filter((pro) => {
                                     if(searchDebounce === '') {
