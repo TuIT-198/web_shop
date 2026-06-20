@@ -317,7 +317,12 @@ const finalizeOrderAfterPayment = async (orderId) => {
         amount: i.quantity,
       }));
       try {
-        EmailService.sendEmailCreateOrder(userEmail, emailItems);
+        EmailService.sendEmailCreateOrder(userEmail, emailItems).catch((emailErr) => {
+          console.error(
+            "Failed to send email on finalize in background:",
+            emailErr.message,
+          );
+        });
       } catch (err) {
         console.error(
           "Failed to send email on finalize (non-fatal):",

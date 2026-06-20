@@ -1,20 +1,9 @@
 const { User } = require("../models")
 const bcrypt = require("bcryptjs")
 const { generalAccessToken, generalRefreshToken } = require("./JwtService")
-const nodemailer = require('nodemailer')
+const EmailService = require('./EmailService')
 const crypto = require('crypto')
 const { Op } = require('sequelize')
-
-// Tạo transporter email
-const createTransporter = () => nodemailer.createTransport({
-    host: "smtp.gmail.com",
-    port: 465,
-    secure: true,
-    auth: {
-        user: process.env.MAIL_ACCOUNT,
-        pass: process.env.MAIL_PASSWORD,
-    },
-})
 
 const createUser = async (newUser) => {
     const { name, email, password, confirmPassword, phone, username } = newUser
@@ -114,25 +103,7 @@ const forgotPassword = async ({ email }) => {
         )
 
         // Gửi email OTP
-        const transporter = createTransporter()
-        await transporter.sendMail({
-            from: `"Tuny Shop" <${process.env.MAIL_ACCOUNT}>`,
-            to: email,
-            subject: 'Mã OTP đặt lại mật khẩu',
-            html: `
-                <div style="font-family: Arial, sans-serif; max-width: 500px; margin: 0 auto; padding: 30px; background: #f9f9f9; border-radius: 8px;">
-                    <h2 style="color: #e53935; text-align: center;">Đặt lại mật khẩu</h2>
-                    <p>Xin chào <strong>${user.name || user.username}</strong>,</p>
-                    <p>Chúng tôi nhận được yêu cầu đặt lại mật khẩu cho tài khoản của bạn.</p>
-                    <p>Mã OTP của bạn là:</p>
-                    <div style="text-align: center; margin: 24px 0;">
-                        <span style="font-size: 36px; font-weight: bold; letter-spacing: 8px; color: #e53935; background: #fff; padding: 12px 24px; border-radius: 8px; border: 2px solid #e53935;">${otp}</span>
-                    </div>
-                    <p>Mã này có hiệu lực trong <strong>10 phút</strong>.</p>
-                    <p style="color: #888; font-size: 13px;">Nếu bạn không yêu cầu đặt lại mật khẩu, vui lòng bỏ qua email này.</p>
-                </div>
-            `
-        })
+        await EmailService.sendEmailOTP(email, user.name || user.username, otp);
 
         return { status: 'OK', message: 'Mã OTP đã được gửi đến email của bạn' }
     } catch (e) {
