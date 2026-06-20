@@ -72,12 +72,13 @@ const AddressSelect = ({ address, city, onChange }) => {
 
   const selectStyle = {
     flex: 1,
+    minWidth: '120px',
     borderBottom: '1px solid #ccc',
   };
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '15px', width: '100%' }}>
-      <div style={{ display: 'flex', gap: '15px', width: '100%' }}>
+      <div style={{ display: 'flex', gap: '15px', width: '100%', flexWrap: 'wrap' }}>
         <Select
           showSearch
           variant="borderless"

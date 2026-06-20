@@ -49,7 +49,7 @@ const formatOrder = (order) => {
     isDelivered: json.status === "delivered",
     shippingMethod: json.shippingMethod || "FAST",
     deliveredAt: json.deliveredAt,
-    status: json.status === "paid" ? "confirmed" : json.status, // Map 'paid' back to 'confirmed' for frontend UI mapping
+    status: json.status, // Return the actual status from the DB without mapping
     createdAt: json.createdAt,
     updatedAt: json.updatedAt,
   };
@@ -519,12 +519,7 @@ const updateOrderStatus = async (orderId, status) => {
       };
     }
 
-    let dbStatus = status;
-    if (status === "confirmed") {
-      dbStatus = "paid";
-    }
-
-    await order.update({ status: dbStatus });
+    await order.update({ status: status });
 
     const updatedOrder = await Order.findByPk(orderId, {
       include: [

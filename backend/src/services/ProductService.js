@@ -295,6 +295,15 @@ const deleteType = async (typeName) => {
             };
         }
 
+        // Check if there are any products associated with this category
+        const count = await ProductCategory.count({ where: { categoryId: category.id } });
+        if (count > 0) {
+            return {
+                status: 'ERR',
+                message: 'Không thể xóa loại sản phẩm vì đang có sản phẩm thuộc loại này'
+            };
+        }
+
         // Remove associations in ProductCategory
         await ProductCategory.destroy({ where: { categoryId: category.id } });
 
