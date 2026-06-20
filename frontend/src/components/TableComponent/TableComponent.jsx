@@ -38,7 +38,7 @@ const TableComponent = (props) => {
   
   return (
     <Loading isLoading={isLoading}>
-      {!!rowSelectedKeys.length && (
+      {!!rowSelectedKeys.length && handleDelteMany && (
         <div style={{
           background: '#1d1ddd',
           color: '#fff',
@@ -53,10 +53,10 @@ const TableComponent = (props) => {
       )}
       <button onClick={exportExcel}>Export Excel</button>
       <Table
-        rowSelection={{
+        rowSelection={handleDelteMany ? {
           type: selectionType,
           ...rowSelection,
-        }}
+        } : undefined}
         columns={columns}
         dataSource={dataSource}
         {...props}
