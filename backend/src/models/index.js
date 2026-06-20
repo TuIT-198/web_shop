@@ -10,8 +10,8 @@ const Cart = require('./CartModel');
 const CartItem = require('./CartItemModel');
 
 // 1. User & Order
-User.hasMany(Order, { foreignKey: 'userId' });
-Order.belongsTo(User, { foreignKey: 'userId', as: 'user' });
+User.hasMany(Order, { foreignKey: 'userId', onDelete: 'SET NULL' });
+Order.belongsTo(User, { foreignKey: 'userId', as: 'user', onDelete: 'SET NULL' });
 
 // 2. Product & Category (Many-to-Many)
 Product.belongsToMany(Category, { through: ProductCategory, foreignKey: 'productId', otherKey: 'categoryId' });
@@ -26,8 +26,8 @@ Order.hasMany(OrderItem, { foreignKey: 'orderId', onDelete: 'CASCADE' });
 OrderItem.belongsTo(Order, { foreignKey: 'orderId' });
 
 // 5. OrderItem & Product
-OrderItem.belongsTo(Product, { foreignKey: 'productId', as: 'product' });
-Product.hasMany(OrderItem, { foreignKey: 'productId' });
+OrderItem.belongsTo(Product, { foreignKey: 'productId', as: 'product', onDelete: 'SET NULL' });
+Product.hasMany(OrderItem, { foreignKey: 'productId', onDelete: 'SET NULL' });
 
 // 6. Order & ShippingAddress
 Order.hasOne(ShippingAddress, { foreignKey: 'orderId', onDelete: 'CASCADE' });
@@ -48,8 +48,8 @@ Cart.hasMany(CartItem, { foreignKey: 'cartId', onDelete: 'CASCADE' });
 CartItem.belongsTo(Cart, { foreignKey: 'cartId' });
 
 // 12. CartItem & Product
-CartItem.belongsTo(Product, { foreignKey: 'productId' });
-Product.hasMany(CartItem, { foreignKey: 'productId' });
+CartItem.belongsTo(Product, { foreignKey: 'productId', onDelete: 'CASCADE' });
+Product.hasMany(CartItem, { foreignKey: 'productId', onDelete: 'CASCADE' });
 
 module.exports = {
   User,

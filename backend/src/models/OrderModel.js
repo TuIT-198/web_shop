@@ -10,7 +10,7 @@ const Order = sequelize.define('Order', {
   },
   userId: {
     type: DataTypes.UUID,
-    allowNull: false,
+    allowNull: true,
     field: 'user_id',
   },
   status: {

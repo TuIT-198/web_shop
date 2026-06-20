@@ -114,6 +114,11 @@ const updateUser = async (req, res) => {
         if (!userId) {
             return res.status(200).json({ status: 'ERR', message: 'The userId is required' })
         }
+        
+        if (req.user?.id === userId && data.hasOwnProperty('isAdmin')) {
+            return res.status(200).json({ status: 'ERR', message: 'Bạn không được phép thay đổi quyền của chính mình' })
+        }
+
         const response = await UserService.updateUser(userId, data)
         return res.status(200).json(response)
     } catch (e) {
@@ -127,6 +132,11 @@ const deleteUser = async (req, res) => {
         if (!userId) {
             return res.status(200).json({ status: 'ERR', message: 'The userId is required' })
         }
+
+        if (req.user?.id === userId) {
+            return res.status(200).json({ status: 'ERR', message: 'Bạn không được phép xóa tài khoản của chính mình' })
+        }
+
         const response = await UserService.deleteUser(userId)
         return res.status(200).json(response)
     } catch (e) {
@@ -140,6 +150,11 @@ const deleteMany = async (req, res) => {
         if (!ids) {
             return res.status(200).json({ status: 'ERR', message: 'The ids is required' })
         }
+
+        if (req.user?.id && ids.includes(req.user.id)) {
+            return res.status(200).json({ status: 'ERR', message: 'Bạn không được phép xóa tài khoản của chính mình' })
+        }
+
         const response = await UserService.deleteManyUser(ids)
         return res.status(200).json(response)
     } catch (e) {

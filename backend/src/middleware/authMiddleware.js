@@ -19,6 +19,7 @@ const authMiddleWare = (req, res, next) => {
             })
         }
         if (user?.isAdmin) {
+            req.user = user;
             next()
         } else {
             return res.status(403).json({
@@ -47,6 +48,7 @@ const authUserMiddleWare = (req, res, next) => {
             })
         }
         if (user?.isAdmin || user?.id === userId) {
+            req.user = user;
             next()
         } else {
             return res.status(403).json({

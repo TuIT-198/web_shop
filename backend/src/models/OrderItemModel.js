@@ -14,7 +14,7 @@ const OrderItem = sequelize.define('OrderItem', {
   },
   productId: {
     type: DataTypes.UUID,
-    allowNull: false,
+    allowNull: true,
     field: 'product_id',
   },
   quantity: {

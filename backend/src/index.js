@@ -172,7 +172,7 @@ const RETRY_DELAY_MS = 3000;
 async function connectWithRetry(retries = MAX_RETRIES) {
   try {
     await sequelize.authenticate();
-    await sequelize.sync();
+    await sequelize.sync({ alter: true });
     console.log("Connect Database and Sync success!");
     await seedDatabase();
   } catch (err) {
