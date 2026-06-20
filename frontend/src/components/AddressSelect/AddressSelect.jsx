@@ -70,12 +70,18 @@ const AddressSelect = ({ address, city, onChange }) => {
     triggerChange(selectedProvince, selectedDistrict, selectedWard, val);
   };
 
+  const selectStyle = {
+    flex: 1,
+    borderBottom: '1px solid #ccc',
+  };
+
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', width: '100%' }}>
-      <div style={{ display: 'flex', gap: '10px', width: '100%' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '15px', width: '100%' }}>
+      <div style={{ display: 'flex', gap: '15px', width: '100%' }}>
         <Select
           showSearch
-          style={{ flex: 1 }}
+          variant="borderless"
+          style={selectStyle}
           placeholder="Chọn Tỉnh/Thành phố"
           optionFilterProp="children"
           onChange={handleProvinceChange}
@@ -87,7 +93,8 @@ const AddressSelect = ({ address, city, onChange }) => {
         />
         <Select
           showSearch
-          style={{ flex: 1 }}
+          variant="borderless"
+          style={selectStyle}
           placeholder="Chọn Quận/Huyện"
           optionFilterProp="children"
           onChange={handleDistrictChange}
@@ -100,7 +107,8 @@ const AddressSelect = ({ address, city, onChange }) => {
         />
         <Select
           showSearch
-          style={{ flex: 1 }}
+          variant="borderless"
+          style={selectStyle}
           placeholder="Chọn Phường/Xã"
           optionFilterProp="children"
           onChange={handleWardChange}
@@ -113,6 +121,8 @@ const AddressSelect = ({ address, city, onChange }) => {
         />
       </div>
       <Input 
+        variant="borderless"
+        style={{ borderBottom: '1px solid #ccc', borderRadius: 0, padding: '4px 11px' }}
         placeholder="Số nhà, tên đường cụ thể..." 
         value={street}
         onChange={handleStreetChange}

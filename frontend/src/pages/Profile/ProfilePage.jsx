@@ -107,7 +107,7 @@ const ProfilePage = () => {
                         <InputForm style={{ flex: 1 }} id="phone" value={phone} onChange={handleOnchangePhone} />
                     </WrapperInput>
                     <WrapperInput style={{ display: 'flex', alignItems: 'flex-start', width: '100%' }}>
-                        <WrapperLabel style={{ width: '120px', minWidth: '120px', marginTop: '10px' }} htmlFor="address">Địa chỉ</WrapperLabel>
+                        <WrapperLabel style={{ width: '120px', minWidth: '120px', marginTop: '4px' }} htmlFor="address">Địa chỉ</WrapperLabel>
                         <div style={{ flex: 1 }}>
                             <AddressSelect 
                                 address={address} 
