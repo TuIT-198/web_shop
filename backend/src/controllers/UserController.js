@@ -23,6 +23,23 @@ const createUser = async (req, res) => {
     }
 }
 
+const verifySignupOtp = async (req, res) => {
+    try {
+        const { email, otp } = req.body
+        if (!email || !otp) {
+            return res.status(200).json({
+                status: 'ERR',
+                message: 'Vui lòng cung cấp email và mã OTP'
+            })
+        }
+        const response = await UserService.verifySignupOtp({ email, otp })
+        return res.status(200).json(response)
+    } catch (e) {
+        console.error('Verify signup OTP error:', e)
+        return res.status(500).json({ message: e.message || e })
+    }
+}
+
 const loginUser = async (req, res) => {
     try {
         const { username, password } = req.body
@@ -176,6 +193,7 @@ const logoutUser = async (req, res) => {
 
 module.exports = {
     createUser,
+    verifySignupOtp,
     loginUser,
     forgotPassword,
     verifyOtp,

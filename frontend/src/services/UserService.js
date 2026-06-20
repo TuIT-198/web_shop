@@ -12,6 +12,11 @@ export const signupUser = async (data) => {
     return res.data
 }
 
+export const verifySignupOtp = async (data) => {
+    const res = await axios.post(`${import.meta.env.VITE_API_URL}/user/verify-signup-otp`, data)
+    return res.data
+}
+
 export const forgotPassword = async (data) => {
     const res = await axios.post(`${import.meta.env.VITE_API_URL}/user/forgot-password`, data)
     return res.data

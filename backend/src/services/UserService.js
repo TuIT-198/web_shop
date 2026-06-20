@@ -5,6 +5,19 @@ const EmailService = require('./EmailService')
 const crypto = require('crypto')
 const { Op } = require('sequelize')
 
+// Bộ nhớ tạm lưu thông tin đăng ký chờ xác thực OTP
+const pendingSignups = new Map()
+
+// Tự động xóa các signup hết hạn mỗi 5 phút
+setInterval(() => {
+    const now = Date.now()
+    for (const [key, value] of pendingSignups) {
+        if (now > value.otpExpiry) {
+            pendingSignups.delete(key)
+        }
+    }
+}, 5 * 60 * 1000)
+
 const createUser = async (newUser) => {
     const { name, email, password, confirmPassword, phone, username } = newUser
     try {
@@ -25,16 +38,78 @@ const createUser = async (newUser) => {
             return { status: 'ERR', message: 'Tên đăng nhập đã tồn tại' }
         }
 
-        const hash = bcrypt.hashSync(password, 10)
-        const createdUser = await User.create({
+        // Tạo OTP 6 số
+        const otp = Math.floor(100000 + Math.random() * 900000).toString()
+        const otpExpiry = Date.now() + 10 * 60 * 1000 // 10 phút
+
+        // Lưu tạm thông tin đăng ký
+        pendingSignups.set(email, {
             name: name || username,
             username,
             email,
-            password: hash,
-            phone
+            password,
+            phone,
+            otp,
+            otpExpiry
         })
+
+        // Gửi email OTP
+        await EmailService.sendEmailSignupOTP(email, username, otp)
+
+        return { status: 'OK', message: 'Mã OTP đã được gửi đến email của bạn', email }
+    } catch (e) {
+        throw e
+    }
+}
+
+const verifySignupOtp = async ({ email, otp }) => {
+    try {
+        if (!email || !otp) {
+            return { status: 'ERR', message: 'Vui lòng cung cấp email và mã OTP' }
+        }
+
+        const pendingData = pendingSignups.get(email)
+        if (!pendingData) {
+            return { status: 'ERR', message: 'OTP sai hoặc hết hạn' }
+        }
+
+        if (pendingData.otp !== otp) {
+            return { status: 'ERR', message: 'OTP sai hoặc hết hạn' }
+        }
+
+        if (Date.now() > pendingData.otpExpiry) {
+            pendingSignups.delete(email)
+            return { status: 'ERR', message: 'OTP sai hoặc hết hạn' }
+        }
+
+        // Kiểm tra lại trước khi tạo (tránh race condition)
+        const checkEmail = await User.findOne({ where: { email } })
+        if (checkEmail) {
+            pendingSignups.delete(email)
+            return { status: 'ERR', message: 'Email đã được sử dụng' }
+        }
+
+        const checkUsername = await User.findOne({ where: { username: pendingData.username } })
+        if (checkUsername) {
+            pendingSignups.delete(email)
+            return { status: 'ERR', message: 'Tên đăng nhập đã tồn tại' }
+        }
+
+        // Tạo user thực sự
+        const hash = bcrypt.hashSync(pendingData.password, 10)
+        const createdUser = await User.create({
+            name: pendingData.name,
+            username: pendingData.username,
+            email: pendingData.email,
+            password: hash,
+            phone: pendingData.phone
+        })
+
+        // Xóa dữ liệu tạm
+        pendingSignups.delete(email)
+
         if (createdUser) {
-            return { status: 'OK', message: 'SUCCESS', data: createdUser }
+            return { status: 'OK', message: 'Xác thực thành công! Tài khoản đã được tạo' }
         }
     } catch (e) {
         throw e
@@ -244,6 +319,7 @@ const getDetailsUser = async (id) => {
 
 module.exports = {
     createUser,
+    verifySignupOtp,
     loginUser,
     forgotPassword,
     verifyOtp,

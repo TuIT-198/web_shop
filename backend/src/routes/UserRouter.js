@@ -4,6 +4,7 @@ const userController = require('../controllers/UserController');
 const { authMiddleWare, authUserMiddleWare } = require("../middleware/authMiddleware");
 
 router.post('/sign-up', userController.createUser)
+router.post('/verify-signup-otp', userController.verifySignupOtp)
 router.post('/sign-in', userController.loginUser)
 router.post('/log-out', userController.logoutUser)
 router.post('/forgot-password', userController.forgotPassword)

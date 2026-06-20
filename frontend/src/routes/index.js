@@ -11,6 +11,7 @@ import ProductsPage from "../pages/ProductsPage/ProductsPage";
 import ProfilePage from "../pages/Profile/ProfilePage";
 import SignInPage from "../pages/SignInPage/SignInPage";
 import SignUpPage from "../pages/SignUpPage/SignUpPage";
+import VerifySignUpOtpPage from "../pages/VerifySignUpOtpPage/VerifySignUpOtpPage";
 import TypeProductPage from "../pages/TypeProductPage/TypeProductPage";
 import AboutPage from "../pages/AboutPage/AboutPage";
 import WarrantyPolicyPage from "../pages/WarrantyPolicyPage/WarrantyPolicyPage";
@@ -67,6 +68,11 @@ export const routes = [
   {
     path: "/sign-up",
     page: SignUpPage,
+    isShowHeader: false,
+  },
+  {
+    path: "/verify-signup-otp",
+    page: VerifySignUpOtpPage,
     isShowHeader: false,
   },
   {

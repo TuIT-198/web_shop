@@ -102,7 +102,54 @@ const sendEmailOTP = async (email, nameOrUsername, otp) => {
   }
 }
 
+const sendEmailSignupOTP = async (email, username, otp) => {
+  const apiKey = process.env.RESEND_API_KEY;
+  if (!apiKey) {
+    console.error("RESEND_API_KEY is not defined in environment variables. Signup OTP email will not be sent.");
+    return;
+  }
+
+  const senderEmail = process.env.SENDER_EMAIL || "onboarding@resend.dev";
+
+  try {
+    const response = await axios.post(
+      'https://api.resend.com/emails',
+      {
+        from: senderEmail,
+        to: [email],
+        subject: 'Xác thực tài khoản - Mã OTP đăng ký',
+        html: `
+          <div style="font-family: Arial, sans-serif; max-width: 500px; margin: 0 auto; padding: 30px; background: #f9f9f9; border-radius: 8px;">
+              <h2 style="color: #9255FD; text-align: center;">Xác thực tài khoản</h2>
+              <p>Xin chào <strong>${username}</strong>,</p>
+              <p>Cảm ơn bạn đã đăng ký tài khoản tại <strong>Tuny Shop</strong>.</p>
+              <p>Mã OTP xác thực của bạn là:</p>
+              <div style="text-align: center; margin: 24px 0;">
+                  <span style="font-size: 36px; font-weight: bold; letter-spacing: 8px; color: #9255FD; background: #fff; padding: 12px 24px; border-radius: 8px; border: 2px solid #9255FD;">${otp}</span>
+              </div>
+              <p>Mã này có hiệu lực trong <strong>10 phút</strong>.</p>
+              <p style="color: #888; font-size: 13px;">Nếu bạn không yêu cầu đăng ký tài khoản, vui lòng bỏ qua email này.</p>
+          </div>
+        `
+      },
+      {
+        headers: {
+          'Authorization': `Bearer ${apiKey}`,
+          'Content-Type': 'application/json',
+        },
+      }
+    );
+    console.log("Signup OTP Email sent successfully via Resend:", response.data);
+    return response.data;
+  } catch (error) {
+    const errData = error.response ? JSON.stringify(error.response.data) : error.message;
+    console.error("Error sending signup OTP email via Resend:", errData);
+    throw new Error(`Resend API Error: ${errData}`);
+  }
+}
+
 module.exports = {
   sendEmailCreateOrder,
-  sendEmailOTP
+  sendEmailOTP,
+  sendEmailSignupOTP
 }

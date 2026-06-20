@@ -46,8 +46,10 @@ const SignUpPage = () => {
     try {
       const data = await UserService.signupUser({ username, email, password, confirmPassword })
       if (data?.status === 'OK') {
-        message.success('Tạo tài khoản thành công! Vui lòng đăng nhập')
-        navigate('/sign-in')
+        message.success('Mã OTP đã được gửi đến email của bạn!')
+        navigate('/verify-signup-otp', { 
+          state: { email, signupData: { username, email, password, confirmPassword } } 
+        })
       } else {
         setError(data?.message || 'Đăng ký thất bại')
       }

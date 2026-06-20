@@ -297,6 +297,20 @@
   margin: 14px 0 0;
 }
 
+/* ===== RESEND OTP ROW ===== */
+.auth-resend-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 14px 0 4px;
+}
+
+.auth-resend-text {
+  font-size: 13px;
+  color: #666677;
+}
+
 /* ===== RESPONSIVE ===== */
 @media (max-width: 480px) {
   .auth-wrapper {
