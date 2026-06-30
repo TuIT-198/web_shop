@@ -32,71 +32,76 @@
 ## ✨ Tính năng
 
 ### 👤 Khách hàng
-| Tính năng | Mô tả |
-|-----------|-------|
-| 🔐 Đăng ký (OTP) | Đăng ký tài khoản với xác thực OTP qua email trước khi hoàn tất |
-| 🔑 Đăng nhập | Hỗ trợ đăng nhập bằng Email hoặc Username, xác thực JWT (Access Token + Refresh Token tự động làm mới) |
-| 🔑 Quên mật khẩu | Khôi phục tài khoản qua mã OTP gửi tới email |
-| 🔍 Tìm kiếm & Lọc | Tìm linh kiện theo từ khóa, lọc theo danh mục phần cứng (CPU, VGA, RAM, SSD...), sắp xếp giá |
-| 🛒 Giỏ hàng | Thêm, tăng/giảm số lượng, xóa sản phẩm — kiểm tra tồn kho, state được lưu trữ qua redux-persist |
-| 💳 Thanh toán VNPay | Tích hợp cổng VNPay Sandbox: quét QR, nhập thẻ ATM/Visa — tự động cập nhật trạng thái đơn |
-| 💵 Thanh toán COD | Thanh toán tiền mặt khi nhận hàng |
-| 📧 Email xác nhận | Tự động gửi hóa đơn chi tiết (kèm ảnh sản phẩm) qua email sau khi đặt hàng thành công |
-| 📦 Lịch sử đơn hàng | Xem danh sách đơn, trạng thái vận chuyển, chi tiết linh kiện đã mua |
-| ❌ Hủy đơn hàng | Hủy đơn khi còn ở trạng thái "Chờ xác nhận" — tự động hoàn trả tồn kho |
-| 👤 Thông tin cá nhân | Cập nhật họ tên, SĐT, địa chỉ, thành phố, ảnh đại diện (Base64) |
-| 📄 Trang thông tin | Giới thiệu, Chính sách bảo hành, Đổi trả, Hướng dẫn mua hàng, FAQ |
+
+| Tính năng            | Mô tả                                                                                                  |
+| -------------------- | ------------------------------------------------------------------------------------------------------ |
+| 🔐 Đăng ký (OTP)     | Đăng ký tài khoản với xác thực OTP qua email trước khi hoàn tất                                        |
+| 🔑 Đăng nhập         | Hỗ trợ đăng nhập bằng Email hoặc Username, xác thực JWT (Access Token + Refresh Token tự động làm mới) |
+| 🔑 Quên mật khẩu     | Khôi phục tài khoản qua mã OTP gửi tới email                                                           |
+| 🔍 Tìm kiếm & Lọc    | Tìm linh kiện theo từ khóa, lọc theo danh mục phần cứng (CPU, VGA, RAM, SSD...), sắp xếp giá           |
+| 🛒 Giỏ hàng          | Thêm, tăng/giảm số lượng, xóa sản phẩm — kiểm tra tồn kho, state được lưu trữ qua redux-persist        |
+| 💳 Thanh toán VNPay  | Tích hợp cổng VNPay Sandbox: quét QR, nhập thẻ ATM/Visa — tự động cập nhật trạng thái đơn              |
+| 💵 Thanh toán COD    | Thanh toán tiền mặt khi nhận hàng                                                                      |
+| 📧 Email xác nhận    | Tự động gửi hóa đơn chi tiết (kèm ảnh sản phẩm) qua email sau khi đặt hàng thành công                  |
+| 📦 Lịch sử đơn hàng  | Xem danh sách đơn, trạng thái vận chuyển, chi tiết linh kiện đã mua                                    |
+| ❌ Hủy đơn hàng      | Hủy đơn khi còn ở trạng thái "Chờ xác nhận" — tự động hoàn trả tồn kho                                 |
+| 👤 Thông tin cá nhân | Cập nhật họ tên, SĐT, địa chỉ, thành phố, ảnh đại diện (Base64)                                        |
+| 📄 Trang thông tin   | Giới thiệu, Chính sách bảo hành, Đổi trả, Hướng dẫn mua hàng, FAQ                                      |
 
 ### 🛡️ Quản trị viên (Admin)
-| Tính năng | Mô tả |
-|-----------|-------|
-| 📊 Dashboard | Biểu đồ cột doanh thu 12 tháng (Recharts), biểu đồ tròn trạng thái đơn, thẻ tổng quan |
-| 📦 Quản lý sản phẩm | CRUD linh kiện, upload ảnh Base64, xóa mềm (`is_active`), xóa nhiều cùng lúc |
-| 📂 Quản lý danh mục | Thêm / xóa danh mục phần cứng (hỗ trợ phân cấp cha-con qua `parent_id`) |
-| 👥 Quản lý người dùng | Xem danh sách, phân quyền admin, xóa / xóa nhiều tài khoản |
-| 🚚 Quản lý đơn hàng | Cập nhật trạng thái (Pending → Shipping → Delivered), biểu đồ tròn phân bổ trạng thái |
-| 📤 Xuất Excel | Xuất bảng dữ liệu ra file Excel (antd-table-saveas-excel) |
+
+| Tính năng             | Mô tả                                                                                 |
+| --------------------- | ------------------------------------------------------------------------------------- |
+| 📊 Dashboard          | Biểu đồ cột doanh thu 12 tháng (Recharts), biểu đồ tròn trạng thái đơn, thẻ tổng quan |
+| 📦 Quản lý sản phẩm   | CRUD linh kiện, upload ảnh Base64, xóa mềm (`is_active`), xóa nhiều cùng lúc          |
+| 📂 Quản lý danh mục   | Thêm / xóa danh mục phần cứng (hỗ trợ phân cấp cha-con qua `parent_id`)               |
+| 👥 Quản lý người dùng | Xem danh sách, phân quyền admin, xóa / xóa nhiều tài khoản                            |
+| 🚚 Quản lý đơn hàng   | Cập nhật trạng thái (Pending → Shipping → Delivered), biểu đồ tròn phân bổ trạng thái |
+| 📤 Xuất Excel         | Xuất bảng dữ liệu ra file Excel (antd-table-saveas-excel)                             |
 
 ---
 
 ## 🛠 Công nghệ sử dụng
 
 ### Backend
-| Công nghệ | Phiên bản | Vai trò |
-|-----------|-----------|---------|
-| Node.js | ≥ 18 | Runtime JavaScript phía server |
-| Express.js | 4.18 | Web framework xử lý REST API |
-| Sequelize | 6.37 | ORM tương tác PostgreSQL |
-| PostgreSQL | 15 | Cơ sở dữ liệu quan hệ |
-| JsonWebToken | 8.5 | Xác thực & phân quyền (Access + Refresh Token) |
-| Bcryptjs | 2.4 | Mã hóa mật khẩu (salt 10 rounds) |
-| Resend API | — | Gửi email xác nhận đơn hàng & OTP qua HTTP |
-| Moment.js | 2.30 | Xử lý thời gian (VNPay) |
-| QS | 6.15 | Query string (VNPay URL signing) |
-| Cookie-parser | 1.4 | Quản lý cookies |
+
+| Công nghệ     | Phiên bản | Vai trò                                        |
+| ------------- | --------- | ---------------------------------------------- |
+| Node.js       | ≥ 18      | Runtime JavaScript phía server                 |
+| Express.js    | 4.18      | Web framework xử lý REST API                   |
+| Sequelize     | 6.37      | ORM tương tác PostgreSQL                       |
+| PostgreSQL    | 15        | Cơ sở dữ liệu quan hệ                          |
+| JsonWebToken  | 8.5       | Xác thực & phân quyền (Access + Refresh Token) |
+| Bcryptjs      | 2.4       | Mã hóa mật khẩu (salt 10 rounds)               |
+| Resend API    | —         | Gửi email xác nhận đơn hàng & OTP qua HTTP     |
+| Moment.js     | 2.30      | Xử lý thời gian (VNPay)                        |
+| QS            | 6.15      | Query string (VNPay URL signing)               |
+| Cookie-parser | 1.4       | Quản lý cookies                                |
 
 ### Frontend
-| Công nghệ | Phiên bản | Vai trò |
-|-----------|-----------|---------|
-| React | 18.2 | Thư viện xây dựng giao diện |
-| Vite | 5.2 | Build tool & dev server |
-| Ant Design | 5.21 | Thư viện component UI |
-| Redux Toolkit | 1.8 | Quản lý state tập trung |
-| Redux Persist | 6.0 | Lưu trữ giỏ hàng qua localStorage |
-| React Query | 4.17 | Server-state & data fetching |
-| React Router DOM | 6.4 | Điều hướng SPA |
-| Recharts | 2.5 | Biểu đồ cột & tròn (Dashboard Admin) |
-| Styled Components | 5.3 | CSS-in-JS styling |
-| React Slick | 0.29 | Carousel / Slider hình ảnh trang chủ |
-| Axios | 1.2 | HTTP client gọi API (auto refresh token) |
-| JWT Decode | 3.1 | Giải mã token phía client |
+
+| Công nghệ         | Phiên bản | Vai trò                                  |
+| ----------------- | --------- | ---------------------------------------- |
+| React             | 18.2      | Thư viện xây dựng giao diện              |
+| Vite              | 5.2       | Build tool & dev server                  |
+| Ant Design        | 5.21      | Thư viện component UI                    |
+| Redux Toolkit     | 1.8       | Quản lý state tập trung                  |
+| Redux Persist     | 6.0       | Lưu trữ giỏ hàng qua localStorage        |
+| React Query       | 4.17      | Server-state & data fetching             |
+| React Router DOM  | 6.4       | Điều hướng SPA                           |
+| Recharts          | 2.5       | Biểu đồ cột & tròn (Dashboard Admin)     |
+| Styled Components | 5.3       | CSS-in-JS styling                        |
+| React Slick       | 0.29      | Carousel / Slider hình ảnh trang chủ     |
+| Axios             | 1.2       | HTTP client gọi API (auto refresh token) |
+| JWT Decode        | 3.1       | Giải mã token phía client                |
 
 ### DevOps & Deploy
-| Công nghệ | Vai trò |
-|-----------|---------|
+
+| Công nghệ               | Vai trò                                                   |
+| ----------------------- | --------------------------------------------------------- |
 | Docker & Docker Compose | Container hóa 3 service (PostgreSQL + Backend + Frontend) |
-| Nginx | Reverse proxy `/api` → backend + phục vụ SPA static files |
-| Vercel | Deploy frontend lên production với CDN toàn cầu |
+| Nginx                   | Reverse proxy `/api` → backend + phục vụ SPA static files |
+| Vercel                  | Deploy frontend lên production với CDN toàn cầu           |
 
 ---
 
@@ -104,24 +109,24 @@
 
 ```
 ┌──────────────────────────────────────────────────────────────┐
-│                       CLIENT (Browser)                        │
-│            React 18 + Vite + Ant Design + Recharts            │
-│     Redux Toolkit + Redux Persist   |   React Query           │
-│              Styled Components   |   React Slick              │
+│                       CLIENT (Browser)                       │
+│            React 18 + Vite + Ant Design + Recharts           │
+│     Redux Toolkit + Redux Persist   |   React Query          │
+│              Styled Components      |   React Slick          │
 └───────────────────────┬──────────────────────────────────────┘
                         │  HTTP / Axios (auto JWT refresh)
                         ▼
 ┌──────────────────────────────────────────────────────────────┐
-│                    BACKEND (Express 4.18)                      │
+│                    BACKEND (Express 4.18)                    |
 │  ┌──────────┐  ┌────────────┐  ┌───────────────────────────┐ │
-│  │  Routes   │→│ Controllers │→│        Services            │ │
-│  │  (5 modules)│ (5 modules) │  │  User, Product, Order,    │ │
-│  └──────────┘  └────────────┘  │  Dashboard, Email, JWT     │ │
+│  │  Routes  │→│ Controllers│→  │        Services           │ │
+│  │  (5 modules)│ (5 modules)│  │  User, Product, Order,    │ │
+│  └──────────┘  └────────────┘  │  Dashboard, Email, JWT    │ │
 │  ┌─────────────────────────┐   └──────────┬────────────────┘ │
-│  │      Middleware          │              │                  │
-│  │  authMiddleWare (Admin)  │              │                  │
-│  │  authUserMiddleWare      │              │                  │
-│  │  authTokenMiddleWare     │              │                  │
+│  │      Middleware         │              │                  │
+│  │  authMiddleWare (Admin) │              │                  │
+│  │  authUserMiddleWare     │              │                  │
+│  │  authTokenMiddleWare    │              │                  │
 │  └─────────────────────────┘              ▼                  │
 │                                ┌─────────────────────┐       │
 │                                │   Sequelize ORM     │       │
@@ -129,15 +134,15 @@
 └─────────────────────────────────────────┼────────────────────┘
                                           │
               ┌───────────────────────────┼───────────────────┐
-              │       PostgreSQL 15       │                    │
-              │  10 Tables + 3 Enums +    │                    │
-              │  13 Indexes + 5 Triggers  │                    │
-              └───────────────────────────┘                    │
-                                                               │
-         ┌──────────────┐               ┌──────────────────────┘
-         │   VNPay API  │               │  Resend API
-         │ (HMAC-SHA512)│               │  (Email OTP & Hóa đơn)
-         └──────────────┘               └──────────────────────┘
+              │       PostgreSQL 15       │                   │
+              │  10 Tables + 3 Enums +    │                   │
+              │  13 Indexes + 5 Triggers  │                   │
+              └───────────────────────────┘                   │
+                                                              │
+         ┌──────────────┐              ┌──────────────────────┘
+         │   VNPay API  │              │  Resend API          |
+         │ (HMAC-SHA512)│              │ (Email OTP & Hóa đơn)|
+         └──────────────┘              └──────────────────────┘
 ```
 
 ---
@@ -276,6 +281,7 @@ my_shop/
 Hệ thống sử dụng **PostgreSQL 15** với **10 bảng**, **3 enum types**, **13 indexes** và **5 triggers** tự động cập nhật `updated_at`.
 
 ### Enum Types
+
 ```sql
 order_status_enum:   'pending' | 'paid' | 'shipping' | 'delivered' | 'cancelled'
 payment_status_enum: 'unpaid' | 'paid' | 'refunded' | 'failed'
@@ -305,22 +311,23 @@ orders ──1:N──► payments
 
 ### Chi tiết các bảng
 
-| Bảng | Khóa chính | Mô tả |
-|------|-----------|-------|
-| `users` | UUID | Tài khoản, mật khẩu (bcrypt), `is_admin`, `refresh_token`, `otp_code`, `otp_expiry` |
-| `categories` | UUID | Danh mục phân cấp (self-referencing `parent_id`), `name`, `slug` |
-| `products` | UUID | Linh kiện: `price`, `stock_quantity`, `discount` (0-100%), `is_active` (soft delete), `images_json` (JSONB) |
-| `product_categories` | Composite | Bảng trung gian N:M giữa products ↔ categories |
-| `carts` | UUID | Giỏ hàng 1:1 với user (`user_id` UNIQUE) |
-| `cart_items` | Composite | Chi tiết giỏ: `product_id`, `quantity`, `unit_price` |
-| `orders` | UUID | Đơn hàng: `status` (enum), `total_amount`, `payment_method`, `payment_status` |
-| `order_items` | UUID | Chi tiết đơn: `quantity`, `unit_price`, `total_price` (GENERATED ALWAYS AS computed) |
-| `shipping_addresses` | UUID | Địa chỉ giao: `recipient_name`, `province`, `district`, `ward`, `detail_address` |
-| `payments` | UUID | Thanh toán: `amount`, `payment_method`, `transaction_id`, `status` |
+| Bảng                 | Khóa chính | Mô tả                                                                                                       |
+| -------------------- | ---------- | ----------------------------------------------------------------------------------------------------------- |
+| `users`              | UUID       | Tài khoản, mật khẩu (bcrypt), `is_admin`, `refresh_token`, `otp_code`, `otp_expiry`                         |
+| `categories`         | UUID       | Danh mục phân cấp (self-referencing `parent_id`), `name`, `slug`                                            |
+| `products`           | UUID       | Linh kiện: `price`, `stock_quantity`, `discount` (0-100%), `is_active` (soft delete), `images_json` (JSONB) |
+| `product_categories` | Composite  | Bảng trung gian N:M giữa products ↔ categories                                                              |
+| `carts`              | UUID       | Giỏ hàng 1:1 với user (`user_id` UNIQUE)                                                                    |
+| `cart_items`         | Composite  | Chi tiết giỏ: `product_id`, `quantity`, `unit_price`                                                        |
+| `orders`             | UUID       | Đơn hàng: `status` (enum), `total_amount`, `payment_method`, `payment_status`                               |
+| `order_items`        | UUID       | Chi tiết đơn: `quantity`, `unit_price`, `total_price` (GENERATED ALWAYS AS computed)                        |
+| `shipping_addresses` | UUID       | Địa chỉ giao: `recipient_name`, `province`, `district`, `ward`, `detail_address`                            |
+| `payments`           | UUID       | Thanh toán: `amount`, `payment_method`, `transaction_id`, `status`                                          |
 
 ### Dữ liệu mẫu (Auto seed)
 
 Hệ thống tự động tạo dữ liệu mẫu khi khởi chạy lần đầu:
+
 - **1 Admin:** `admin@gmail.com` / `admin123`
 - **1 Customer:** `customer@gmail.com` / `admin123`
 - **5 Danh mục:** Tablet, VGA, CPU, RAM, SSD
@@ -331,56 +338,61 @@ Hệ thống tự động tạo dữ liệu mẫu khi khởi chạy lần đầu
 ## 🌐 API Endpoints
 
 ### User (`/api/user`)
-| Method | Endpoint | Mô tả | Auth |
-|--------|----------|-------|------|
-| `POST` | `/sign-up` | Đăng ký (gửi OTP xác thực) | ❌ |
-| `POST` | `/verify-signup-otp` | Xác thực OTP đăng ký | ❌ |
-| `POST` | `/sign-in` | Đăng nhập (email hoặc username) | ❌ |
-| `POST` | `/log-out` | Đăng xuất | ❌ |
-| `POST` | `/refresh-token` | Làm mới Access Token | ❌ |
-| `POST` | `/forgot-password` | Gửi OTP quên mật khẩu | ❌ |
-| `POST` | `/verify-otp` | Xác thực OTP | ❌ |
-| `POST` | `/reset-password` | Đặt mật khẩu mới | ❌ |
-| `GET` | `/get-details/:id` | Xem thông tin cá nhân | ✅ User |
-| `PUT` | `/update-user/:id` | Cập nhật thông tin | ✅ User |
-| `GET` | `/getAll` | Lấy tất cả user | 🔒 Admin |
-| `DELETE` | `/delete-user/:id` | Xóa user | 🔒 Admin |
-| `POST` | `/delete-many` | Xóa nhiều user | 🔒 Admin |
+
+| Method   | Endpoint             | Mô tả                           | Auth     |
+| -------- | -------------------- | ------------------------------- | -------- |
+| `POST`   | `/sign-up`           | Đăng ký (gửi OTP xác thực)      | ❌       |
+| `POST`   | `/verify-signup-otp` | Xác thực OTP đăng ký            | ❌       |
+| `POST`   | `/sign-in`           | Đăng nhập (email hoặc username) | ❌       |
+| `POST`   | `/log-out`           | Đăng xuất                       | ❌       |
+| `POST`   | `/refresh-token`     | Làm mới Access Token            | ❌       |
+| `POST`   | `/forgot-password`   | Gửi OTP quên mật khẩu           | ❌       |
+| `POST`   | `/verify-otp`        | Xác thực OTP                    | ❌       |
+| `POST`   | `/reset-password`    | Đặt mật khẩu mới                | ❌       |
+| `GET`    | `/get-details/:id`   | Xem thông tin cá nhân           | ✅ User  |
+| `PUT`    | `/update-user/:id`   | Cập nhật thông tin              | ✅ User  |
+| `GET`    | `/getAll`            | Lấy tất cả user                 | 🔒 Admin |
+| `DELETE` | `/delete-user/:id`   | Xóa user                        | 🔒 Admin |
+| `POST`   | `/delete-many`       | Xóa nhiều user                  | 🔒 Admin |
 
 ### Product (`/api/product`)
-| Method | Endpoint | Mô tả | Auth |
-|--------|----------|-------|------|
-| `GET` | `/get-all` | Danh sách SP (phân trang, lọc, sắp xếp, tìm kiếm) | ❌ |
-| `GET` | `/get-details/:id` | Chi tiết sản phẩm | ❌ |
-| `GET` | `/get-all-type` | Lấy tất cả danh mục | ❌ |
-| `POST` | `/create` | Tạo sản phẩm | 🔒 Admin |
-| `PUT` | `/update/:id` | Cập nhật sản phẩm | 🔒 Admin |
-| `DELETE` | `/delete/:id` | Xóa / ẩn sản phẩm | 🔒 Admin |
-| `POST` | `/delete-many` | Xóa nhiều sản phẩm | 🔒 Admin |
-| `DELETE` | `/delete-type/:name` | Xóa danh mục | 🔒 Admin |
+
+| Method   | Endpoint             | Mô tả                                             | Auth     |
+| -------- | -------------------- | ------------------------------------------------- | -------- |
+| `GET`    | `/get-all`           | Danh sách SP (phân trang, lọc, sắp xếp, tìm kiếm) | ❌       |
+| `GET`    | `/get-details/:id`   | Chi tiết sản phẩm                                 | ❌       |
+| `GET`    | `/get-all-type`      | Lấy tất cả danh mục                               | ❌       |
+| `POST`   | `/create`            | Tạo sản phẩm                                      | 🔒 Admin |
+| `PUT`    | `/update/:id`        | Cập nhật sản phẩm                                 | 🔒 Admin |
+| `DELETE` | `/delete/:id`        | Xóa / ẩn sản phẩm                                 | 🔒 Admin |
+| `POST`   | `/delete-many`       | Xóa nhiều sản phẩm                                | 🔒 Admin |
+| `DELETE` | `/delete-type/:name` | Xóa danh mục                                      | 🔒 Admin |
 
 ### Order (`/api/order`)
-| Method | Endpoint | Mô tả | Auth |
-|--------|----------|-------|------|
-| `POST` | `/create/:id` | Tạo đơn hàng | ✅ User |
-| `GET` | `/get-all-order/:id` | Lịch sử đơn hàng | ✅ User |
-| `GET` | `/get-details-order/:id` | Chi tiết đơn | ✅ Auth |
-| `DELETE` | `/cancel-order/:id` | Hủy đơn hàng | ✅ User |
-| `GET` | `/get-all-order` | Tất cả đơn (admin) | 🔒 Admin |
-| `PUT` | `/update-status/:id` | Cập nhật trạng thái | 🔒 Admin |
+
+| Method   | Endpoint                 | Mô tả               | Auth     |
+| -------- | ------------------------ | ------------------- | -------- |
+| `POST`   | `/create/:id`            | Tạo đơn hàng        | ✅ User  |
+| `GET`    | `/get-all-order/:id`     | Lịch sử đơn hàng    | ✅ User  |
+| `GET`    | `/get-details-order/:id` | Chi tiết đơn        | ✅ Auth  |
+| `DELETE` | `/cancel-order/:id`      | Hủy đơn hàng        | ✅ User  |
+| `GET`    | `/get-all-order`         | Tất cả đơn (admin)  | 🔒 Admin |
+| `PUT`    | `/update-status/:id`     | Cập nhật trạng thái | 🔒 Admin |
 
 ### Payment (`/api/payment`)
-| Method | Endpoint | Mô tả | Auth |
-|--------|----------|-------|------|
-| `POST` | `/vnpay/create-url` | Tạo URL thanh toán VNPay | ✅ Auth |
-| `GET` | `/vnpay/vnpay-return` | Xử lý callback VNPay | ❌ |
+
+| Method | Endpoint              | Mô tả                    | Auth    |
+| ------ | --------------------- | ------------------------ | ------- |
+| `POST` | `/vnpay/create-url`   | Tạo URL thanh toán VNPay | ✅ Auth |
+| `GET`  | `/vnpay/vnpay-return` | Xử lý callback VNPay     | ❌      |
 
 ### Dashboard (`/api/dashboard`)
-| Method | Endpoint | Mô tả | Auth |
-|--------|----------|-------|------|
-| `GET` | `/stats` | Thống kê tổng quan (revenue, orders, users, products) | 🔒 Admin |
-| `GET` | `/revenue` | Biểu đồ doanh thu 12 tháng | 🔒 Admin |
-| `GET` | `/orders-status` | Phân bổ đơn hàng theo trạng thái | 🔒 Admin |
+
+| Method | Endpoint         | Mô tả                                                 | Auth     |
+| ------ | ---------------- | ----------------------------------------------------- | -------- |
+| `GET`  | `/stats`         | Thống kê tổng quan (revenue, orders, users, products) | 🔒 Admin |
+| `GET`  | `/revenue`       | Biểu đồ doanh thu 12 tháng                            | 🔒 Admin |
+| `GET`  | `/orders-status` | Phân bổ đơn hàng theo trạng thái                      | 🔒 Admin |
 
 > **Ghi chú:** ❌ Public | ✅ Cần đăng nhập | 🔒 Cần quyền Admin
 
@@ -410,6 +422,7 @@ docker-compose up -d --build
 ```
 
 Docker sẽ tự động:
+
 1. 🗄️ Khởi tạo PostgreSQL 15 + import `webDb.sql` (schema + seed data)
 2. ⚙️ Build & chạy Backend ExpressJS trên cổng **5157**
 3. 🎨 Build Frontend (Vite) → phục vụ qua Nginx trên cổng **3000**
@@ -437,9 +450,9 @@ npm run dev                 # http://localhost:3000 (proxy → 5157)
 
 ### Tài khoản mặc định
 
-| Vai trò | Email | Mật khẩu |
-|---------|-------|-----------|
-| 🔒 Admin | `admin@gmail.com` | `admin123` |
+| Vai trò       | Email                | Mật khẩu   |
+| ------------- | -------------------- | ---------- |
+| 🔒 Admin      | `admin@gmail.com`    | `admin123` |
 | 👤 Khách hàng | `customer@gmail.com` | `admin123` |
 
 ---
@@ -447,6 +460,7 @@ npm run dev                 # http://localhost:3000 (proxy → 5157)
 ## 🔐 Biến môi trường
 
 ### Root (`.env`) — dùng cho Docker Compose
+
 ```env
 # Database
 DB_USER=postgres
@@ -472,6 +486,7 @@ TZ=Asia/Ho_Chi_Minh
 ```
 
 ### Frontend (`.env`)
+
 ```env
 VITE_API_URL=http://localhost:5157/api
 ```
@@ -483,6 +498,7 @@ VITE_API_URL=http://localhost:5157/api
 Dự án đã được triển khai thực tế trên môi trường Production:
 
 ### Frontend → Vercel
+
 1. Kết nối GitHub repo với [Vercel](https://vercel.com)
 2. Chọn thư mục `frontend/` làm Root Directory
 3. Build Command: `npm run build` → Output: `dist`
@@ -490,11 +506,13 @@ Dự án đã được triển khai thực tế trên môi trường Production:
 5. Thiết lập biến `VITE_API_URL` trỏ tới Backend production
 
 ### Backend → Render / Railway
+
 1. Chọn thư mục `backend/`
 2. Build: `npm install` → Start: `node src/index.js`
 3. Thiết lập toàn bộ biến môi trường (DATABASE_URL, JWT, VNPay, Resend)
 
 ### Database → Cloud PostgreSQL
+
 1. Tạo instance PostgreSQL trên Supabase / Render / Aiven
 2. Import schema: chạy nội dung `database/webDb.sql`
 3. Copy connection string vào `DATABASE_URL`
