@@ -6,7 +6,7 @@ CREATE TYPE order_status_enum AS ENUM ('pending', 'paid', 'shipping', 'delivered
 CREATE TYPE payment_status_enum AS ENUM ('unpaid', 'paid', 'refunded', 'failed');
 CREATE TYPE payment_method_enum AS ENUM ('cod', 'bank_transfer', 'momo', 'vnpay', 'paypal');
 
--- 1. NGƯỜI DÙNG (users)
+-- 1. NGƯỜI DÙNG (users) và admin
 CREATE TABLE users (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     email VARCHAR(255) NOT NULL UNIQUE,

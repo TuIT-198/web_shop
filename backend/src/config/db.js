@@ -10,4 +10,4 @@ const sequelize = new Sequelize(connectionString, {
   logging: false,
 });
 
-module.exports = sequelize;
+module.exports = sequelize; // Export the sequelize instance for use in other parts of the application

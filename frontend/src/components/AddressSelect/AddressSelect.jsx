@@ -22,7 +22,6 @@ const AddressSelect = ({ address, city, onChange }) => {
   // Khởi tạo giá trị ban đầu nếu có
   // Do backend lưu chuỗi cộng dồn, ta không thể bóc tách hoàn hảo 100% được,
   // nhưng ta có thể thử matching hoặc chỉ để người dùng tự chọn lại.
-  // Ở đây để đơn giản và chuẩn xác, chúng ta ưu tiên người dùng tự chọn mới.
   
   // Hàm trigger khi có thay đổi
   const triggerChange = (newProvince, newDistrict, newWard, newStreet) => {
